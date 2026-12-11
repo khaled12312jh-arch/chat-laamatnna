@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سياسة الخصوصية وشروط الاستخدام | شات لمتنا</title>
+<meta name="description" content="سياسة الخصوصية وشروط استخدام موقع شات لمتنا للدردشة العربية.">
+<meta name="theme-color" content="#14123a">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Lalezar&display=swap">
+<style>
+:root{
+  --bg:#f4f6fc;--paper:#ffffff;--ink:#1c2447;--muted:#5d6a8f;--blue:#2f58b4;--blue-soft:#e6eeff;
+  --line:#dfe5f3;--orange:#d8531a;--orange-soft:#fff1e6;
+  --night:#14123a;--dusk:#2d2670;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0e0d2b;--paper:#171a45;--ink:#e8ecff;--muted:#a3acd4;--blue:#8fb4ff;--blue-soft:#232a66;
+    --line:#2a3068;--orange:#ffa066;--orange-soft:#3a2540;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:20px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:Cairo,Tahoma,Arial,"Simplified Arabic",sans-serif;line-height:1.95;font-size:16px;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid #f7a82b;outline-offset:3px;border-radius:6px}
+
+/* ───────── الهيرو: سماء الليل + الشعار والاسم المتحرك ───────── */
+.hero{
+  position:relative;overflow:hidden;text-align:center;color:#fff;
+  padding:calc(env(safe-area-inset-top,0px) + 30px) 18px 70px;
+  background:radial-gradient(ellipse at 50% 0%,var(--dusk),var(--night) 72%);
+  border-radius:0 0 50% 50% / 0 0 38px 38px;
+}
+.sky{position:absolute;inset:0;pointer-events:none}
+.sky i{
+  position:absolute;width:var(--s,7px);height:var(--s,7px);background:#d9e0ff;opacity:0;
+  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+  animation:twinkle var(--t,2.6s) var(--d,0s) ease-in-out infinite;
+}
+.sky .shoot{
+  position:absolute;width:90px;height:2px;border-radius:2px;opacity:0;clip-path:none;
+  background:linear-gradient(90deg,#fff,transparent);animation:shoot 8s var(--d,2s) ease-in infinite;
+}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(45deg)}}
+@keyframes shoot{0%{opacity:0;transform:translate(0,0) rotate(28deg)}3%{opacity:1}13%{opacity:0;transform:translate(-220px,120px) rotate(28deg)}100%{opacity:0;transform:translate(-220px,120px) rotate(28deg)}}
+
+.hero-in{position:relative;z-index:1;max-width:640px;margin:0 auto}
+.logo{
+  width:112px;height:112px;margin:0 auto 6px;position:relative;
+  animation:float 5s ease-in-out infinite alternate,glow 3.4s ease-in-out infinite alternate;
+}
+.logo svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.logo .flag{transform-box:fill-box;transform-origin:left bottom;animation:wave 1.4s ease-in-out infinite}
+.logo::after{ /* لمعة تمرّ على الخيمة */
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.75;
+  background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.95) 50%,transparent 62%) 160% 0/260% 100% no-repeat;
+  -webkit-mask:var(--tent) center/contain no-repeat;mask:var(--tent) center/contain no-repeat;
+  animation:sweep 5.5s 1.6s ease-in-out infinite;
+}
+@keyframes float{from{transform:translateY(2px) rotate(-5deg) scale(.985)}to{transform:translateY(-7px) rotate(5deg) scale(1.06)}}
+@keyframes glow{from{filter:drop-shadow(0 0 4px rgba(190,205,245,.25))}to{filter:drop-shadow(0 0 22px rgba(205,218,250,.7))}}
+@keyframes wave{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes sweep{0%{background-position:160% 0}38%,100%{background-position:-60% 0}}
+
+.brand{
+  display:inline-block;text-decoration:none;
+  font-family:Lalezar,Cairo,sans-serif;font-weight:400;font-size:clamp(46px,11vw,68px);line-height:1.25;
+  background:linear-gradient(110deg,#a9c8ff 0%,#5f8ff0 35%,#ffffff 50%,#5f8ff0 65%,#a9c8ff 100%);
+  background-size:260% 100%;background-position:160% 0;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#a9c8ff;
+  filter:drop-shadow(0 3px 10px rgba(74,120,216,.45));
+  animation:brandShine 5.5s ease-in-out infinite;
+}
+@keyframes brandShine{0%{background-position:160% 0}45%,100%{background-position:-60% 0}}
+.hero h1{margin:4px 0 6px;font-size:clamp(19px,4.6vw,25px);font-weight:800;line-height:1.5}
+.hero p{margin:0;font-size:14.5px;color:#b9c6f2;font-weight:600}
+
+/* ───────── التخطيط ───────── */
+.layout{
+  max-width:1020px;margin:0 auto;padding:30px 16px 20px;
+  display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;align-items:start;
+}
+.toc{position:sticky;top:20px}
+.toc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.toc a{
+  display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:12px;
+  color:var(--muted);text-decoration:none;font-size:14.5px;font-weight:600;line-height:1.5;
+  transition:background .2s,color .2s;
+}
+.toc a b{
+  flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+  font-size:12px;font-weight:800;background:var(--blue-soft);color:var(--blue);
+}
+.toc a:hover{color:var(--ink)}
+.toc a[aria-current="true"]{background:var(--blue-soft);color:var(--blue);font-weight:800}
+.toc a[aria-current="true"] b{background:var(--blue);color:#fff}
+@media (prefers-color-scheme:dark){.toc a[aria-current="true"] b{color:#0e0d2b}}
+
+main{min-width:0;max-width:700px}
+
+/* باختصار */
+.brief{
+  background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px 22px 12px;margin-bottom:10px;
+  border-inline-start:5px solid #f7a82b;
+}
+.brief h2{margin:0 0 6px;font-size:19px;font-weight:800;color:var(--ink)}
+.brief ul{list-style:none;margin:0;padding:0}
+.brief li{position:relative;padding:5px 30px 5px 0;font-size:15.5px;margin:0}
+.brief li::before{
+  content:"";position:absolute;right:0;top:13px;width:18px;height:18px;border-radius:50%;background:var(--blue-soft);
+}
+.brief li::after{
+  content:"";position:absolute;right:6px;top:17px;width:5px;height:9px;border:solid var(--blue);border-width:0 2px 2px 0;transform:rotate(40deg);
+}
+
+/* الأقسام */
+.sec{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:14px;padding:28px 0 8px;border-top:1px solid var(--line)}
+.brief + .sec{margin-top:18px}
+.num{
+  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  font-weight:800;font-size:16px;color:var(--blue);background:var(--blue-soft);margin-top:2px;
+}
+.sec h2{margin:0 0 6px;font-size:21px;font-weight:800;line-height:1.6}
+.sec p{margin:0 0 14px;font-size:16px}
+.sec ul{margin:4px 0 14px;padding:0;list-style:none}
+.sec li{position:relative;padding-inline-start:22px;margin-bottom:6px}
+.sec li::before{content:"";position:absolute;inset-inline-start:2px;top:.82em;width:8px;height:8px;border-radius:50%;background:#f7a82b}
+.sec ul.no li::before{
+  content:"\00d7";top:.1em;width:auto;height:auto;border-radius:0;background:none;
+  color:var(--orange);font-weight:800;font-size:20px;line-height:1.6;inset-inline-start:0;
+}
+.sec ul.no li{padding-inline-start:24px}
+.soft{color:var(--muted);font-size:14.5px!important}
+.pledge,.warn{
+  border-radius:14px;padding:10px 16px;margin:0 0 14px!important;font-weight:700;
+}
+.pledge{background:var(--blue-soft);color:var(--blue)}
+.warn{background:var(--orange-soft);color:var(--orange);font-weight:600;font-size:15px!important}
+
+/* الذيل */
+.end{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
+  margin-top:22px;padding:22px 0 10px;border-top:1px solid var(--line);
+}
+.end span{color:var(--muted);font-size:14px}
+.back{
+  display:inline-flex;align-items:center;gap:10px;padding:11px 22px;border-radius:999px;text-decoration:none;
+  background:linear-gradient(135deg,#4a78d8,#2f58b4);color:#fff;font-weight:800;font-size:15.5px;
+  box-shadow:0 8px 20px rgba(47,88,180,.35);transition:transform .15s,box-shadow .2s;
+}
+.back:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(47,88,180,.45)}
+.back svg{width:18px;height:18px}
+
+/* ───────── الجوال ───────── */
+@media (max-width:860px){
+  html{scroll-padding-top:74px}
+  .layout{display:block;padding-top:6px}
+  .toc{
+    position:sticky;top:0;z-index:20;margin:0 -16px 14px;
+    padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 8px;
+    background:color-mix(in srgb,var(--bg) 92%,transparent);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .toc ol{flex-direction:row;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;position:relative}
+  .toc ol::-webkit-scrollbar{display:none}
+  .toc a{white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 10px;font-size:13.5px;background:var(--paper)}
+  .toc a b{width:20px;height:20px;font-size:11px}
+  .toc a[aria-current="true"]{border-color:var(--blue)}
+  .sec{grid-template-columns:34px minmax(0,1fr);column-gap:10px}
+  .num{width:32px;height:32px;font-size:14px}
+  .sec h2{font-size:19px}
+  .hero{border-radius:0 0 50% 50% / 0 0 28px 28px;padding-bottom:58px}
+}
+@media (prefers-reduced-motion:reduce){
+  .logo,.logo .flag,.logo::after,.brand,.sky i,.sky .shoot{animation:none!important}
+  .sky i{opacity:.7}
+  .brand{background-position:-60% 0}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="sky" id="sky" aria-hidden="true"></div>
+  <div class="hero-in">
+    <div class="logo" aria-hidden="true" style="--tent:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='26 36 148 116'%3E%3Cpath fill-rule='evenodd' d='M100 70 L52 140 L148 140 Z M100 104 L86 140 L114 140 Z'/%3E%3Crect x='38' y='140' width='124' height='5' rx='2.5'/%3E%3C/svg%3E&quot;)">
+      <svg viewBox="26 36 148 116" aria-hidden="true">
+        <path fill="#8fb4ff" fill-rule="evenodd" d="M100 70 L52 140 L148 140 Z M100 104 L86 140 L114 140 Z"/>
+        <rect x="38" y="140" width="124" height="5" rx="2.5" fill="#8fb4ff"/>
+        <path d="M100 70 L100 50" stroke="#8fb4ff" stroke-width="4" stroke-linecap="round"/>
+        <path class="flag" d="M100 50 L122 57 L100 64Z" fill="#f7a82b"/>
+      </svg>
+    </div>
+    <a class="brand" href="/">شات لمتنا</a>
+    <h1>سياسة الخصوصية وشروط الاستخدام</h1>
+    <p>دردشة عربية كتابية مجانية</p>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc" aria-label="محتويات الصفحة">
+    <ol>
+      <li><a href="#s1"><b>1</b>مقدمة</a></li>
+      <li><a href="#s2"><b>2</b>المعلومات التي نتعامل معها</a></li>
+      <li><a href="#s3"><b>3</b>كيف نستخدم المعلومات</a></li>
+      <li><a href="#s4"><b>4</b>المحادثات العامة والخاصة</a></li>
+      <li><a href="#s5"><b>5</b>التخزين على جهازك</a></li>
+      <li><a href="#s6"><b>6</b>شروط الاستخدام</a></li>
+      <li><a href="#s7"><b>7</b>استخدام الأطفال</a></li>
+      <li><a href="#s8"><b>8</b>الهدايا والعملات</a></li>
+      <li><a href="#s9"><b>9</b>إخلاء المسؤولية</a></li>
+      <li><a href="#s10"><b>10</b>التعديلات</a></li>
+      <li><a href="#s11"><b>11</b>التواصل</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <section class="brief" aria-labelledby="brief-t">
+      <h2 id="brief-t">باختصار</h2>
+      <ul>
+        <li>لا نبيع معلوماتك لأي جهة.</li>
+        <li>لا نطلب منك معلومات حساسة، فلا تشاركها في الدردشة.</li>
+        <li>المحادثات الخاصة ليست مضمونة السرية بالكامل.</li>
+        <li>الهدايا والعملات افتراضية للترفيه فقط، ولا قيمة نقدية لها.</li>
+        <li>للإدارة حق حذف المحتوى وكتم أو حظر من يخالف الشروط.</li>
+      </ul>
+    </section>
+
+    <section class="sec" id="s1">
+      <div class="num">1</div>
+      <div>
+        <h2>مقدمة</h2>
+        <p>مرحباً بك في «شات لمتنا». باستخدامك للموقع فإنك توافق على هذه السياسة وهذه الشروط. إذا كنت لا توافق عليها فنرجو عدم استخدام الموقع.</p>
+      </div>
+    </section>
+
+    <section class="sec" id="s2">
+      <div class="num">2</div>
+      <div>
+        <h2>المعلومات التي نتعامل معها</h2>
+        <ul>
+          <li>الاسم المستعار (النك نيم) الذي تختاره للدخول إلى الدردشة.</li>
+          <li>الرسائل والصور والتسجيلات الصوتية التي ترسلها داخل الغرف أو في المحادثات الخاصة.</li>
+          <li>المعلومات الاختيارية التي تضيفها في ملفك الشخصي، مثل الصورة والنبذة والدولة والاهتمامات.</li>
+          <li>معلومات تقنية بسيطة لازمة لتشغيل الموقع، مثل نوع المتصفح، وحفظ بعض التفضيلات على جهازك.</li>
+        </ul>
+        <p class="soft">لا نطلب منك معلومات حساسة، ونرجو ألا تشارك معلومات شخصية خاصة بك في الدردشة.</p>
+      </div>
+    </section>
+
+    <section class="sec" id="s3">
+      <div class="num">3</div>
+      <div>
+        <h2>كيف نستخدم المعلومات</h2>
+        <ul>
+          <li>تشغيل خدمة الدردشة وعرض الرسائل للمستخدمين في الغرف.</li>
+          <li>تحسين الموقع وإصلاح الأخطاء.</li>
+          <li>حماية الموقع والمستخدمين من الإساءة والمخالفات.</li>
+        </ul>
+        <p class="pledge">لا نبيع معلوماتك لأي جهة.</p>
+      </div>
+    </section>
+
+    <section class="sec" id="s4">
+      <div class="num">4</div>
+      <div>
+        <h2>المحادثات العامة والخاصة</h2>
+        <p>الرسائل في الغرف العامة تظهر لجميع المتواجدين فيها. المحادثات الخاصة موجهة للشخص الذي تراسله، ولكننا لا نضمن سريتها الكاملة، لذا لا ترسل أي معلومات حساسة. تذكّر أن أي شخص قد يحتفظ بما ترسله له (كلقطة شاشة مثلاً).</p>
+      </div>
+    </section>
+
+    <section class="sec" id="s5">
+      <div class="num">5</div>
+      <div>
+        <h2>التخزين على جهازك</h2>
+        <p>قد يستخدم الموقع تخزين المتصفح (مثل localStorage وملفات الكوكيز) لحفظ تفضيلاتك كالألوان والإعدادات وتسهيل عودتك للموقع. يمكنك مسحها في أي وقت من إعدادات متصفحك.</p>
+      </div>
+    </section>
+
+    <section class="sec" id="s6">
+      <div class="num">6</div>
+      <div>
+        <h2>شروط الاستخدام</h2>
+        <p>عند استخدامك للموقع تلتزم بما يلي:</p>
+        <ul class="no">
+          <li>احترام جميع المستخدمين وعدم الإساءة أو الشتم أو التحرش أو التهديد.</li>
+          <li>عدم نشر محتوى مخالف للآداب العامة أو للقانون، أو محتوى يحرّض على الكراهية أو العنف.</li>
+          <li>عدم نشر روابط مزعجة أو احتيالية أو إعلانات بدون إذن الإدارة.</li>
+          <li>عدم انتحال شخصية الآخرين أو الإدارة.</li>
+          <li>عدم محاولة تعطيل الموقع أو اختراقه أو إرسال رسائل مزعجة بكثرة.</li>
+          <li>عدم نشر معلومات الآخرين الخاصة دون موافقتهم.</li>
+        </ul>
+        <p class="warn">تحتفظ الإدارة بحق حذف أي محتوى، أو كتم أو حظر أي مستخدم يخالف هذه الشروط دون إنذار مسبق.</p>
+      </div>
+    </section>
+
+    <section class="sec" id="s7">
+      <div class="num">7</div>
+      <div>
+        <h2>استخدام الأطفال</h2>
+        <p>الموقع مخصص للبالغين والمراهقين المسؤولين. نرجو من أولياء الأمور مراقبة استخدام أبنائهم.</p>
+      </div>
+    </section>
+
+    <section class="sec" id="s8">
+      <div class="num">8</div>
+      <div>
+        <h2>الهدايا والعملات داخل الموقع</h2>
+        <p>الهدايا والعملات المعروضة داخل الموقع هي عناصر ترفيهية افتراضية، وليس لها قيمة نقدية حقيقية، ولا يمكن استبدالها بمال.</p>
+      </div>
+    </section>
+
+    <section class="sec" id="s9">
+      <div class="num">9</div>
+      <div>
+        <h2>إخلاء المسؤولية</h2>
+        <p>المحتوى الذي يكتبه المستخدمون هو مسؤولية أصحابه وحدهم، ولا تتحمل الإدارة مسؤولية ما يُنشر، وإن كنا نسعى لمراقبة الموقع وإزالة المخالفات. يُقدَّم الموقع كما هو دون ضمانات باستمرار الخدمة أو خلوها من الأخطاء.</p>
+      </div>
+    </section>
+
+    <section class="sec" id="s10">
+      <div class="num">10</div>
+      <div>
+        <h2>التعديلات</h2>
+        <p>قد نقوم بتحديث هذه السياسة والشروط من وقت لآخر، واستمرارك في استخدام الموقع بعد التعديل يعني موافقتك عليها.</p>
+      </div>
+    </section>
+
+    <section class="sec" id="s11">
+      <div class="num">11</div>
+      <div>
+        <h2>التواصل</h2>
+        <p>للإبلاغ عن مخالفة أو لأي استفسار، يمكنك التواصل مع الإدارة من داخل الموقع عبر مشرفي الغرف.</p>
+      </div>
+    </section>
+
+    <div class="end">
+      <span>آخر تحديث: 2026</span>
+      <a class="back" href="/">
+        العودة إلى الدردشة
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" transform="scale(-1 1) translate(-24 0)"/></svg>
+      </a>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  /* نجوم السماء */
+  var sky=document.getElementById('sky'),frag=document.createDocumentFragment(),i,e;
+  for(i=0;i<26;i++){
+    e=document.createElement('i');
+    e.style.cssText='left:'+(Math.random()*100).toFixed(1)+'%;top:'+(Math.random()*92).toFixed(1)+'%;--s:'+(4+Math.random()*7).toFixed(1)+'px;--t:'+(2+Math.random()*2.6).toFixed(1)+'s;--d:'+(Math.random()*4).toFixed(1)+'s';
+    frag.appendChild(e);
+  }
+  for(i=0;i<2;i++){
+    e=document.createElement('i');e.className='shoot';
+    e.style.cssText='left:'+(55+Math.random()*35).toFixed(0)+'%;top:'+(5+Math.random()*25).toFixed(0)+'%;--d:'+(i*4+2)+'s';
+    frag.appendChild(e);
+  }
+  sky.appendChild(frag);
+
+  /* تمييز القسم الحالي في فهرس المحتويات */
+  if(!('IntersectionObserver' in window))return;
+  var links=[].slice.call(document.querySelectorAll('#toc a')),
+      map={},mobile=window.matchMedia('(max-width:860px)');
+  links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting)return;
+      links.forEach(function(a){a.removeAttribute('aria-current')});
+      var a=map[en.target.id];if(!a)return;
+      a.setAttribute('aria-current','true');
+      if(mobile.matches){
+        var ol=a.closest('ol');
+        ol.scrollTo({left:a.offsetLeft-(ol.clientWidth-a.offsetWidth)/2,behavior:'smooth'});
+      }
+    });
+  },{rootMargin:'-25% 0px -65% 0px'});
+  document.querySelectorAll('.sec').forEach(function(s){io.observe(s)});
+})();
+</script>
+</body>
+</html>
