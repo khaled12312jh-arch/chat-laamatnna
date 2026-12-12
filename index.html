@@ -11088,7 +11088,7 @@ function lmToast(text){
     sync(); tab="pm"; window.lmCur=n; pm[n]=pm[n]||0; pm[n]=0; save("lmPm",pm);
     sheet.textContent=""; sheet.classList.add("on","chat");
     nav.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.t==="pm"); });
-    sheet.innerHTML='<div id="lmHead"><button type="button">رجوع</button><img alt=""><span class="pm-header-name"></span><div class="pm-header-btns"></div></div><div id="lmBody"></div><div id="lmEmo" hidden></div><div id="lmSend"><button type="button" data-a="emo">😊</button><button type="button" data-a="pic">🖼️</button><button type="button" data-a="cam">📷</button><input type="file" accept="image/*" hidden><input maxlength="500" autocomplete="off" placeholder="اكتب رسالتك…"><button type="button">إرسال</button></div>';
+    sheet.innerHTML='<div id="lmHead"><button type="button">رجوع</button><img alt=""><span class="pm-header-name"></span><div class="pm-header-btns"></div></div><div id="lmBody"></div><div id="lmEmo" hidden></div><div id="lmSend"><button type="button" data-a="emo" aria-label="سمايلات"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3b82d6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="#3b82d6" fill-opacity=".18"/><path d="M8 14q4 4 8 0M9 9.5h.01M15 9.5h.01"/></svg></button><button type="button" data-a="pic" aria-label="صورة"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3b82d6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3" fill="#3b82d6" fill-opacity=".18"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg></button><input type="file" accept="image/*" hidden><input maxlength="500" autocomplete="off" placeholder="اكتب رسالتك…"><button type="button">إرسال</button></div>';
     sheet.querySelector("img").src=getAvatarUrl(n,i.g||"m",i.r||"member",i.a||null);
     sheet.querySelector("#lmHead span").textContent=n;
     sheet.querySelector("#lmHead button").onclick=function(){ go("pm"); };
@@ -11098,8 +11098,7 @@ function lmToast(text){
     sheet.querySelector("#lmSend button:not([data-a])").onclick=send;
     var file=sheet.querySelector("input[type=file]"), emo=sheet.querySelector("#lmEmo");
     inp=sheet.querySelector("#lmSend input:not([type=file])");
-    sheet.querySelector("[data-a=pic]").onclick=function(){ file.removeAttribute("capture"); file.click(); };
-    sheet.querySelector("[data-a=cam]").onclick=function(){ file.setAttribute("capture","environment"); file.click(); };
+    sheet.querySelector("[data-a=pic]").onclick=function(){ file.click(); };
     file.onchange=function(){
       var f=file.files[0]; file.value=""; if(!f||f.type.indexOf("image/")!==0) return;
       if(f.size>5*1024*1024){ alert("الصورة كبيرة جداً (أكثر من 5MB)"); return; }
