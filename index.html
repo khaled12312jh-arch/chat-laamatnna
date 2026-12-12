@@ -11040,6 +11040,13 @@ body.lm-in #lmTabs{display:flex}
 #lmSheet .lm-row em{font-style:normal;font-size:13px;color:#6b7c95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;margin-top:4px}
 #lmSheet .lm-row b{margin:0 auto 0 0;background:#3b82d6;font-size:11px;line-height:20px;min-width:20px}
 }
+@media (max-width:768px){
+#lmSheet .lm-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:70%;padding:0 24px;color:#1d2b3f}
+.lm-empty svg{width:170px;height:142px;margin-bottom:16px}
+.lm-empty strong{font-size:19px}
+.lm-empty p{color:#6b7c95;font-size:14px;line-height:1.7;margin:8px 0 18px}
+.lm-empty button{border:0;border-radius:24px;background:#3b82d6;color:#fff;padding:11px 26px;font:inherit;font-weight:700}
+}
 </style>
 <div id="lmSheet"></div>
 <nav id="lmTabs">
@@ -11078,7 +11085,12 @@ function lmToast(text){
       sheet.appendChild(document.createElement("h3")).textContent="الخاص";
       var last=load("lmLast")||{}, who=load("lmWho")||{};
       var k=Object.keys(pm).sort(function(x,y){ return ((last[y]||{}).ts||0)-((last[x]||{}).ts||0); });
-      if(!k.length) row("ما في محادثات لسا");
+      if(!k.length){
+        var box=document.createElement("div"); box.className="lm-empty";
+        box.innerHTML='<svg viewBox="0 0 120 100" aria-hidden="true"><circle cx="60" cy="50" r="46" fill="#eef5fd"/><path d="M30 28h42a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H48L36 74V64h-6a8 8 0 0 1-8-8V36a8 8 0 0 1 8-8z" fill="#3b82d6"/><path d="M84 44h8a7 7 0 0 1 7 7v16a7 7 0 0 1-7 7h-2v9l-11-9H66a7 7 0 0 1-7-7v-1h19a6 6 0 0 0 6-6z" fill="#a9cbf0"/><g fill="#fff"><circle cx="39" cy="46" r="3.5"/><circle cx="51" cy="46" r="3.5"/><circle cx="63" cy="46" r="3.5"/></g></svg><strong>ما في محادثات لسا</strong><p>اختار حدا من المتواجدين وابدأ معه محادثة خاصة</p><button type="button">شوف المتواجدين</button>';
+        box.querySelector("button").onclick=function(){ go("rooms"); openMobileSide(); setMenuOpen(false); };
+        sheet.appendChild(box);
+      }
       else {
         var q=document.createElement("input"); q.id="lmQ"; q.placeholder="بحث"; sheet.appendChild(q);
         q.oninput=function(){ sheet.querySelectorAll(".lm-row").forEach(function(r){ r.hidden=r.dataset.n.toLowerCase().indexOf(q.value.trim().toLowerCase())<0; }); };
