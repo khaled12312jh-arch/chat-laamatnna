@@ -3846,6 +3846,13 @@ function appendPmMessage(msg, isAccepted = false) {
   const role = isMe ? msg.targetRole : msg.role;
 
   let winObj = openPmWindows[targetNick];
+  // التلفون: بدون طلب قبول وبدون فتح تلقائي، بس رنة وإشعار
+  if (!isMe && !isAccepted && window.innerWidth <= 768 && (!winObj || winObj.el.style.display === "none")) {
+    closedPmUsers.delete(targetNick);
+    playPmChime();
+    lmToast("💬 " + targetNick + " بعتلك رسالة");
+    return;
+  }
   if (!winObj) {
     if (isMe) {
       // أنا من بدأت الخاص - أفتح النافذة وأزيل من قائمة المسكّرين
@@ -10955,17 +10962,24 @@ body.lm-in #lmTabs{display:flex}
 #lmSheet.on{display:block;position:fixed;left:0;right:0;top:0;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:49;overflow:auto;background:#fff;color:#222;direction:rtl;padding:12px 14px}
 #lmSheet h3{margin:4px 0 10px}
 #lmSheet .r{display:block;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid #e5e5e5;padding:14px 4px;font:inherit;color:inherit}
-#lmSheet b{float:left;color:#e02424}
+#lmSheet b{margin-inline-start:auto;min-width:22px;line-height:22px;border-radius:11px;background:#e02424;color:#fff;text-align:center;font-size:12px}
+#lmSheet button.r{display:flex;align-items:center;gap:12px;font-weight:700}
+#lmSheet img{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none}
 }
 </style>
 <div id="lmSheet"></div>
 <nav id="lmTabs">
-<button type="button" data-t="rooms" class="on"><svg viewBox="0 0 32 32"><path d="M4 15 16 4l12 11M7 16v10q0 2 2 2h14q2 0 2-2V16"/></svg>الغرف</button>
+<button type="button" data-t="rooms" class="on"><svg viewBox="0 0 32 32"><path d="M4 15 16 4l12 11M7 16v10q0 2 2 2h14q2 0 2-2V16"/></svg>العام</button>
 <button type="button" data-t="pm"><svg viewBox="0 0 32 32"><path d="M16 4C9 4 4 8.5 4 14.5S9 25 16 25h1v4l6-5c3-2 5-5.5 5-9.5C28 8.5 23 4 16 4ZM11 12h10M11 17h10"/></svg>الخاص<i></i></button>
 <button type="button" data-t="notes"><svg viewBox="0 0 32 32"><path d="M8 23v-9a8 8 0 0 1 16 0v9l2 2v1H6v-1zM14 6V5a2 2 0 0 1 4 0v1M13 28q3 3 6 0"/></svg>الإشعارات<i></i></button>
 <button type="button" data-t="more"><svg viewBox="0 0 32 32" style="fill:currentColor;stroke:none"><circle cx="6" cy="16" r="3.5"/><circle cx="16" cy="16" r="3.5"/><circle cx="26" cy="16" r="3.5"/></svg>المزيد</button>
 </nav>
 <script>
+function lmToast(text){
+  var t=document.createElement("div"); t.textContent=text; t.dir="rtl";
+  t.style.cssText="position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;z-index:99999;background:#222;color:#fff;padding:12px;border-radius:12px;text-align:center;pointer-events:none";
+  document.body.appendChild(t); setTimeout(function(){ t.remove(); },3000);
+}
 (function(){
   var sheet=document.getElementById("lmSheet"), nav=document.getElementById("lmTabs"), tab="rooms", seen=0;
   function load(k){ try{ return JSON.parse(sessionStorage.getItem(k+":"+me)||"null"); }catch(e){ return null; } }
@@ -10989,7 +11003,9 @@ body.lm-in #lmTabs{display:flex}
     if(tab==="pm"){
       sheet.appendChild(document.createElement("h3")).textContent="الخاص";
       var k=Object.keys(pm); if(!k.length) row("ما في محادثات لسا");
-      k.forEach(function(n){ row(n,function(){ pm[n]=0; save("lmPm",pm); go("rooms"); openFloatingPm(n); },pm[n]); });
+      k.forEach(function(n){ var i=(load("lmWho")||{})[n]||{};
+        row(n,function(){ pm[n]=0; save("lmPm",pm); go("rooms"); openFloatingPm(n,i.g,i.r); },pm[n]);
+        var img=document.createElement("img"); img.alt=""; img.src=getAvatarUrl(n,i.g||"m",i.r||"member",i.a||null); sheet.lastChild.prepend(img); });
     }
     if(tab==="notes"){
       seen=notes.length; sheet.appendChild(document.createElement("h3")).textContent="الإشعارات";
@@ -11011,6 +11027,8 @@ body.lm-in #lmTabs{display:flex}
     var mine=m.from===me, other=mine?(m.to||m.targetNick):m.from; if(!other) return;
     if(!mine && window.umxIsBlocked && umxIsBlocked(other)) return;
     if(!mine && window.umxPmClosed && umxPmClosed() && !umxCanBypassPm(other)) return;
+    var who=load("lmWho")||{};
+    who[other]={g:mine?m.targetGender:m.gender, r:mine?m.targetRole:m.role, a:mine?m.targetAvatar:m.customAvatar}; save("lmWho",who);
     setTimeout(function(){ pm[other]=(pm[other]||0)+(mine||visible(other)?0:1); save("lmPm",pm); if(tab==="pm") draw(); else badges(); },100);
   });
   socket.on("global_popup_alert",function(d){
