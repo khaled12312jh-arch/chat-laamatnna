@@ -11011,6 +11011,23 @@ body.lm-in #lmTabs{display:flex}
 #lmSend{display:flex;gap:8px;padding:8px;border-top:1px solid #ddd}
 #lmSend input{flex:1;min-width:0;border:1px solid #ccd;border-radius:20px;padding:9px 14px;font:16px inherit;font-family:inherit}
 }
+@media (max-width:768px){
+#lmBody .pm-bubble{position:relative;overflow:visible!important;max-width:75%!important}
+#lmBody .pm-bubble.me{margin-inline:44px 0!important}
+#lmBody .pm-bubble.other{margin-inline:0 44px!important}
+#lmBody .lm-av{position:absolute;top:0;width:36px!important;height:36px!important;border-radius:50%;object-fit:cover}
+#lmBody .me .lm-av{inset-inline-start:-44px}
+#lmBody .other .lm-av{inset-inline-end:-44px}
+#lmBody .lm-nm{font-size:11px;font-weight:700;opacity:.8}
+#lmHead .pm-header-btns{margin-inline-start:auto}
+#lmHead .pm-btn-call{background:#3b82d6;color:#fff;width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center}
+#lmSend{align-items:center;gap:4px!important}
+#lmSend button[data-a]{background:none;padding:4px;font-size:22px}
+#lmEmo{display:flex;flex-wrap:wrap;gap:4px;max-height:160px;overflow-y:auto;padding:8px;border-top:1px solid #ddd}
+#lmEmo[hidden]{display:none}
+#lmEmo button{border:0;background:none;padding:4px}
+#lmEmo img,#lmEmo .chat-emo{width:30px;height:30px}
+}
 </style>
 <div id="lmSheet"></div>
 <nav id="lmTabs">
@@ -11071,14 +11088,40 @@ function lmToast(text){
     sync(); tab="pm"; window.lmCur=n; pm[n]=pm[n]||0; pm[n]=0; save("lmPm",pm);
     sheet.textContent=""; sheet.classList.add("on","chat");
     nav.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.t==="pm"); });
-    sheet.innerHTML='<div id="lmHead"><button type="button">رجوع</button><img alt=""><span></span></div><div id="lmBody"></div><div id="lmSend"><input maxlength="500" autocomplete="off" placeholder="اكتب رسالتك…"><button type="button">إرسال</button></div>';
+    sheet.innerHTML='<div id="lmHead"><button type="button">رجوع</button><img alt=""><span class="pm-header-name"></span><div class="pm-header-btns"></div></div><div id="lmBody"></div><div id="lmEmo" hidden></div><div id="lmSend"><button type="button" data-a="emo">😊</button><button type="button" data-a="pic">🖼️</button><button type="button" data-a="cam">📷</button><input type="file" accept="image/*" hidden><input maxlength="500" autocomplete="off" placeholder="اكتب رسالتك…"><button type="button">إرسال</button></div>';
     sheet.querySelector("img").src=getAvatarUrl(n,i.g||"m",i.r||"member",i.a||null);
     sheet.querySelector("#lmHead span").textContent=n;
     sheet.querySelector("#lmHead button").onclick=function(){ go("pm"); };
     view={bodyEl:sheet.querySelector("#lmBody")};
     var inp=sheet.querySelector("input"), v=view;
     function send(){ var t=inp.value.trim(); if(!t) return; socket.emit("pm",{to:n,text:t}); inp.value=""; inp.focus(); }
-    sheet.querySelector("#lmSend button").onclick=send;
+    sheet.querySelector("#lmSend button:not([data-a])").onclick=send;
+    var file=sheet.querySelector("input[type=file]"), emo=sheet.querySelector("#lmEmo");
+    inp=sheet.querySelector("#lmSend input:not([type=file])");
+    sheet.querySelector("[data-a=pic]").onclick=function(){ file.removeAttribute("capture"); file.click(); };
+    sheet.querySelector("[data-a=cam]").onclick=function(){ file.setAttribute("capture","environment"); file.click(); };
+    file.onchange=function(){
+      var f=file.files[0]; file.value=""; if(!f||f.type.indexOf("image/")!==0) return;
+      if(f.size>5*1024*1024){ alert("الصورة كبيرة جداً (أكثر من 5MB)"); return; }
+      var rd=new FileReader(); rd.onload=function(e){ socket.emit("pm",{to:n,text:"",imageData:e.target.result}); }; rd.readAsDataURL(f);
+    };
+    sheet.querySelector("[data-a=emo]").onclick=function(){
+      if(!emo.children.length && window.EmojiPack) (window.EmojiPack.ids||[]).forEach(function(num){
+        var b=document.createElement("button"); b.type="button"; b.innerHTML=window.EmojiPack.html(num);
+        b.onclick=function(){ inp.value+=(inp.value?" ":"")+"[emo_"+num+"] "; emo.hidden=true; };
+        emo.appendChild(b);
+      });
+      emo.hidden=!emo.hidden;
+    };
+    new MutationObserver(function(list){
+      list.forEach(function(r){ r.addedNodes.forEach(function(el){
+        if(!el.classList||!el.classList.contains("pm-bubble")) return;
+        var mine=el.classList.contains("me"), who=mine?me:n;
+        var nm=document.createElement("div"); nm.className="lm-nm"; nm.textContent=who; el.prepend(nm);
+        var av=document.createElement("img"); av.className="lm-av"; av.alt="";
+        av.src=mine?getAvatarUrl(me):getAvatarUrl(n,i.g||"m",i.r||"member",i.a||null); el.appendChild(av);
+      }); });
+    }).observe(view.bodyEl,{childList:true});
     inp.onkeydown=function(e){ if(e.key==="Enter") send(); };
     socket.emit("get_pm_history",{targetNick:n},function(h){ (h||[]).forEach(function(m){ renderPmBubble(v,m); }); });
     badges();
