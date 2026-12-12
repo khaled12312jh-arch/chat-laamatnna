@@ -10948,14 +10948,34 @@ html body #emopop .emo-item:hover{transform:none!important}
 })();
 </script>
 <!-- تبويبات التلفون -->
+<script>
+/* رنة الخاص: نفتح الصوت من أول لمسة، ونرن بصوت أوضح مع هزة */
+(function(){
+  function unlock(){ window.__sharedAC(); }
+  ["pointerdown","touchend","click","keydown"].forEach(function(e){ document.addEventListener(e,unlock,{capture:true,passive:true}); });
+  window.playPmChime=function(){
+    try{ if(navigator.vibrate) navigator.vibrate([150,80,150]); }catch(e){}
+    var ctx=window.__sharedAC(); if(!ctx) return;
+    function ring(){
+      [880,1175,880,1175].forEach(function(f,n){
+        var t=ctx.currentTime+n*0.16, o=ctx.createOscillator(), g=ctx.createGain();
+        o.frequency.value=f; g.gain.setValueAtTime(0.001,t);
+        g.gain.exponentialRampToValueAtTime(0.6,t+0.02); g.gain.exponentialRampToValueAtTime(0.001,t+0.15);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+0.16);
+      });
+    }
+    if(ctx.state==="running") ring(); else ctx.resume().then(ring).catch(function(){});
+  };
+})();
+</script>
 <style>
 #lmTabs,#lmSheet{display:none}
 @media (max-width:768px){
 body.lm-in #wrap{margin-bottom:calc(62px + env(safe-area-inset-bottom,0px))!important}
 body.lm-in #lmTabs{display:flex}
-#lmTabs{position:fixed;left:0;right:0;bottom:0;z-index:50;direction:rtl;background:#f0eff5;border-top:1px solid #ddd;padding-bottom:env(safe-area-inset-bottom,0px)}
-#lmTabs button{flex:1;height:61px;border:0;background:none;color:#808080;font:700 12px inherit;font-family:inherit;position:relative;padding:0}
-#lmTabs button.on{color:#ec6524}
+#lmTabs{position:fixed;left:0;right:0;bottom:0;z-index:50;direction:rtl;background:#f2f7fd;border-top:1px solid #ddd;padding-bottom:env(safe-area-inset-bottom,0px)}
+#lmTabs button{flex:1;height:61px;border:0;background:none;color:#8fb3d9;font:700 12px inherit;font-family:inherit;position:relative;padding:0}
+#lmTabs button.on{color:#3b82d6}
 #lmTabs svg{display:block;margin:0 auto 2px;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #lmTabs i{position:absolute;top:3px;right:calc(50% - 26px);min-width:18px;line-height:18px;border-radius:9px;background:#e02424;color:#fff;font:700 11px sans-serif;font-style:normal}
 #lmTabs i:empty{display:none}
@@ -10966,13 +10986,24 @@ body.lm-in #lmTabs{display:flex}
 #lmSheet button.r{display:flex;align-items:center;gap:12px;font-weight:700}
 #lmSheet img{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none}
 }
+@media (max-width:768px){
+#lmTabs{direction:ltr!important}
+#lmTabs svg{stroke-width:1.7}
+#lmTabs .f{fill:currentColor;fill-opacity:.18}
+#lmSheet{background:#f6f5fa!important}
+#lmSheet .note{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:16px;padding:14px;margin-bottom:10px;border-inline-start:4px solid #3b82d6;box-shadow:0 2px 8px rgba(0,0,0,.06);text-align:right}
+#lmSheet .note span{flex:none;width:40px;height:40px;border-radius:50%;background:#e8f1fc;display:grid;place-items:center;font-size:19px}
+#lmSheet .note strong{display:block;margin-bottom:4px}
+#lmSheet .note p{margin:0;line-height:1.6;overflow-wrap:anywhere}
+#lmSheet .note small{display:block;margin-top:6px;color:#888}
+}
 </style>
 <div id="lmSheet"></div>
 <nav id="lmTabs">
-<button type="button" data-t="rooms" class="on"><svg viewBox="0 0 32 32"><path d="M4 15 16 4l12 11M7 16v10q0 2 2 2h14q2 0 2-2V16"/></svg>العام</button>
-<button type="button" data-t="pm"><svg viewBox="0 0 32 32"><path d="M16 4C9 4 4 8.5 4 14.5S9 25 16 25h1v4l6-5c3-2 5-5.5 5-9.5C28 8.5 23 4 16 4ZM11 12h10M11 17h10"/></svg>الخاص<i></i></button>
-<button type="button" data-t="notes"><svg viewBox="0 0 32 32"><path d="M8 23v-9a8 8 0 0 1 16 0v9l2 2v1H6v-1zM14 6V5a2 2 0 0 1 4 0v1M13 28q3 3 6 0"/></svg>الإشعارات<i></i></button>
-<button type="button" data-t="more"><svg viewBox="0 0 32 32" style="fill:currentColor;stroke:none"><circle cx="6" cy="16" r="3.5"/><circle cx="16" cy="16" r="3.5"/><circle cx="26" cy="16" r="3.5"/></svg>المزيد</button>
+<button type="button" data-t="rooms" class="on"><svg viewBox="0 0 24 24"><path class="f" d="M3.5 10.5 10.6 4.3a2 2 0 0 1 2.8 0l7.1 6.2V18a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3z"/><path d="M9 16.5h6"/></svg>العام</button>
+<button type="button" data-t="pm"><svg viewBox="0 0 24 24"><path class="f" d="M12 3.5c5 0 9 3.5 9 8s-4 8-9 8c-1.3 0-2.5-.2-3.6-.7L3.5 20.5l1.4-4.2C3.7 15 3 13.3 3 11.5c0-4.5 4-8 9-8z"/><path d="M8.5 10h7M8.5 13.5h4.5"/></svg>الخاص<i></i></button>
+<button type="button" data-t="notes"><svg viewBox="0 0 24 24"><path class="f" d="M12 3.5a6 6 0 0 1 6 6c0 4 1 5.5 2 6.5a1 1 0 0 1-.7 1.7H4.7A1 1 0 0 1 4 16c1-1 2-2.5 2-6.5a6 6 0 0 1 6-6z"/><path d="M10 20.5q2 1.5 4 0"/></svg>الإشعارات<i></i></button>
+<button type="button" data-t="more"><svg viewBox="0 0 24 24"><circle class="f" cx="7" cy="7" r="3.5"/><circle class="f" cx="17" cy="7" r="3.5"/><circle class="f" cx="7" cy="17" r="3.5"/><circle class="f" cx="17" cy="17" r="3.5"/></svg>المزيد</button>
 </nav>
 <script>
 function lmToast(text){
@@ -11010,7 +11041,13 @@ function lmToast(text){
     if(tab==="notes"){
       seen=notes.length; sheet.appendChild(document.createElement("h3")).textContent="الإشعارات";
       if(!notes.length) row("ما في إشعارات");
-      notes.slice().reverse().forEach(function(t){ row(t); });
+      notes.slice().reverse().forEach(function(t){
+        var o=typeof t==="string"?{title:"📢 إعلان",text:t}:t;
+        var c=document.createElement("div"); c.className="note"; c.innerHTML="<span>📢</span><div><strong></strong><p></p><small></small></div>";
+        c.querySelector("strong").textContent=o.title; c.querySelector("p").textContent=o.text;
+        if(o.ts) c.querySelector("small").textContent=new Date(o.ts).toLocaleString("ar-EG",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
+        sheet.appendChild(c);
+      });
     }
     badges();
   }
@@ -11032,7 +11069,7 @@ function lmToast(text){
     setTimeout(function(){ pm[other]=(pm[other]||0)+(mine||visible(other)?0:1); save("lmPm",pm); if(tab==="pm") draw(); else badges(); },100);
   });
   socket.on("global_popup_alert",function(d){
-    sync(); notes.push((d.title||"📢 إعلان")+": "+(d.text||"")); notes=notes.slice(-30); save("lmNotes",notes);
+    sync(); notes.push({title:d.title||"إعلان من الإدارة",text:d.text||"",ts:d.ts||Date.now()}); notes=notes.slice(-30); save("lmNotes",notes);
     if(tab==="notes") draw(); else badges();
   });
   setInterval(function(){
