@@ -10967,6 +10967,31 @@ html body #emopop .emo-item:hover{transform:none!important}
 })();
 </script>
 <style>
+@media (max-width:768px){
+/* وقت الكتابة: نعطي كل المساحة للشات */
+body.lm-kb #top,body.lm-kb #chatMarqueeBar,body.lm-kb #rtab,body.lm-kb #lmTabs{display:none!important}
+body.lm-kb.lm-in #wrap{margin-bottom:0!important;padding:0!important}
+body.lm-kb #comp{padding-bottom:6px!important;margin-top:0!important}
+body.lm-kb #msgs{font-size:15px}
+body.lm-kb #lmSheet.on{top:var(--app-top,0px)!important;bottom:auto!important;height:var(--app-h,100%)!important}
+}
+</style>
+<script>
+(function(){
+  function typing(){
+    var a=document.activeElement;
+    return !!a && (a.id==="txt" || (a.tagName==="INPUT" && a.type!=="file" && !!a.closest("#lmSheet")));
+  }
+  function upd(){
+    document.body.classList.toggle("lm-kb", window.innerWidth<=768 && typing());
+    var m=document.getElementById("msgs"), p=document.getElementById("lmBody");
+    setTimeout(function(){ if(typing()){ if(m) m.scrollTop=m.scrollHeight; if(p) p.scrollTop=p.scrollHeight; } },300);
+  }
+  document.addEventListener("focusin",upd);
+  document.addEventListener("focusout",function(){ setTimeout(upd,200); });
+})();
+</script>
+<style>
 #lmTabs,#lmSheet{display:none}
 @media (max-width:768px){
 body.lm-in #wrap{margin-bottom:calc(62px + env(safe-area-inset-bottom,0px))!important}
