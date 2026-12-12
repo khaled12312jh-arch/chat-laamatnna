@@ -10940,6 +10940,93 @@ html body #emopop .emo-item:hover{transform:none!important}
   };
 })();
 </script>
+<!-- تبويبات التلفون -->
+<style>
+#lmTabs,#lmSheet{display:none}
+@media (max-width:768px){
+body.lm-in #wrap{margin-bottom:calc(62px + env(safe-area-inset-bottom,0px))!important}
+body.lm-in #lmTabs{display:flex}
+#lmTabs{position:fixed;left:0;right:0;bottom:0;z-index:50;direction:rtl;background:#f0eff5;border-top:1px solid #ddd;padding-bottom:env(safe-area-inset-bottom,0px)}
+#lmTabs button{flex:1;height:61px;border:0;background:none;color:#808080;font:700 12px inherit;font-family:inherit;position:relative;padding:0}
+#lmTabs button.on{color:#ec6524}
+#lmTabs svg{display:block;margin:0 auto 2px;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#lmTabs i{position:absolute;top:3px;right:calc(50% - 26px);min-width:18px;line-height:18px;border-radius:9px;background:#e02424;color:#fff;font:700 11px sans-serif;font-style:normal}
+#lmTabs i:empty{display:none}
+#lmSheet.on{display:block;position:fixed;left:0;right:0;top:0;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:49;overflow:auto;background:#fff;color:#222;direction:rtl;padding:12px 14px}
+#lmSheet h3{margin:4px 0 10px}
+#lmSheet .r{display:block;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid #e5e5e5;padding:14px 4px;font:inherit;color:inherit}
+#lmSheet b{float:left;color:#e02424}
+}
+</style>
+<div id="lmSheet"></div>
+<nav id="lmTabs">
+<button type="button" data-t="rooms" class="on"><svg viewBox="0 0 32 32"><path d="M4 15 16 4l12 11M7 16v10q0 2 2 2h14q2 0 2-2V16"/></svg>الغرف</button>
+<button type="button" data-t="pm"><svg viewBox="0 0 32 32"><path d="M16 4C9 4 4 8.5 4 14.5S9 25 16 25h1v4l6-5c3-2 5-5.5 5-9.5C28 8.5 23 4 16 4ZM11 12h10M11 17h10"/></svg>الخاص<i></i></button>
+<button type="button" data-t="notes"><svg viewBox="0 0 32 32"><path d="M8 23v-9a8 8 0 0 1 16 0v9l2 2v1H6v-1zM14 6V5a2 2 0 0 1 4 0v1M13 28q3 3 6 0"/></svg>الإشعارات<i></i></button>
+<button type="button" data-t="more"><svg viewBox="0 0 32 32" style="fill:currentColor;stroke:none"><circle cx="6" cy="16" r="3.5"/><circle cx="16" cy="16" r="3.5"/><circle cx="26" cy="16" r="3.5"/></svg>المزيد</button>
+</nav>
+<script>
+(function(){
+  var sheet=document.getElementById("lmSheet"), nav=document.getElementById("lmTabs"), tab="rooms", seen=0;
+  function load(k){ try{ return JSON.parse(sessionStorage.getItem(k+":"+me)||"null"); }catch(e){ return null; } }
+  function save(k,v){ try{ sessionStorage.setItem(k+":"+me, JSON.stringify(v)); }catch(e){} }
+  var owner=null, pm={}, notes=[];
+  function sync(){ if(owner!==me){ owner=me; pm=load("lmPm")||{}; notes=load("lmNotes")||[]; seen=notes.length; } }
+  function visible(n){ var w=openPmWindows[n]; return !!(w && w.el.isConnected && w.el.style.display!=="none" && !w.el.classList.contains("minimized")); }
+  function badges(){
+    var u=0; for(var n in pm){ if(visible(n)) pm[n]=0; u+=pm[n]; }
+    nav.querySelector('[data-t=pm] i').textContent=u||"";
+    nav.querySelector('[data-t=notes] i').textContent=(notes.length-seen)||"";
+  }
+  function row(text,fn,count){
+    var b=document.createElement(fn?"button":"div"); b.className="r"; b.textContent=text;
+    if(count){ var c=document.createElement("b"); c.textContent=count; b.appendChild(c); }
+    if(fn) b.onclick=fn; sheet.appendChild(b);
+  }
+  function draw(){
+    sync(); sheet.textContent=""; sheet.classList.toggle("on", tab==="pm"||tab==="notes");
+    nav.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.t===tab); });
+    if(tab==="pm"){
+      sheet.appendChild(document.createElement("h3")).textContent="الخاص";
+      var k=Object.keys(pm); if(!k.length) row("ما في محادثات لسا");
+      k.forEach(function(n){ row(n,function(){ pm[n]=0; save("lmPm",pm); go("rooms"); openFloatingPm(n); },pm[n]); });
+    }
+    if(tab==="notes"){
+      seen=notes.length; sheet.appendChild(document.createElement("h3")).textContent="الإشعارات";
+      if(!notes.length) row("ما في إشعارات");
+      notes.slice().reverse().forEach(function(t){ row(t); });
+    }
+    badges();
+  }
+  function go(t){ tab=t; draw(); }
+  /* شيل الأسماء يلي انمسحت محادثتها من السيرفر (الطرفين طلعوا) */
+  function prune(){ Object.keys(pm).forEach(function(n){ socket.emit("get_pm_history",{targetNick:n},function(h){ if(!h||!h.length){ delete pm[n]; save("lmPm",pm); if(tab==="pm") draw(); } }); }); }
+  nav.addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b) return; var t=b.dataset.t;
+    if(t==="more"){ go("rooms"); openMobileSide(); setMenuOpen(true); return; }
+    closeMobileSide(); go(t); if(t==="pm") prune();
+  });
+  socket.on("pm",function(m){
+    if(!m) return; sync();
+    var mine=m.from===me, other=mine?(m.to||m.targetNick):m.from; if(!other) return;
+    if(!mine && window.umxIsBlocked && umxIsBlocked(other)) return;
+    if(!mine && window.umxPmClosed && umxPmClosed() && !umxCanBypassPm(other)) return;
+    setTimeout(function(){ pm[other]=(pm[other]||0)+(mine||visible(other)?0:1); save("lmPm",pm); if(tab==="pm") draw(); else badges(); },100);
+  });
+  socket.on("global_popup_alert",function(d){
+    sync(); notes.push((d.title||"📢 إعلان")+": "+(d.text||"")); notes=notes.slice(-30); save("lmNotes",notes);
+    if(tab==="notes") draw(); else badges();
+  });
+  setInterval(function(){
+    var l=document.getElementById("login"), r=document.getElementById("roomPick");
+    function shown(el){ return el && !el.hidden && getComputedStyle(el).display!=="none"; }
+    var inside=!!me && !shown(l) && !shown(r);
+    document.body.classList.toggle("lm-in",inside);
+    if(!inside){ if(tab!=="rooms") go("rooms"); return; }
+    sync(); badges();
+  },700);
+})();
+</script>
 </body>
 </html>
 
