@@ -5368,7 +5368,7 @@ function initEmojiPicker() {
         const txt = $("txt");
         txt.value = (txt.value ? txt.value + " " : "") + "[emo_" + num + "] ";
         pop.style.display = "none";
-        txt.focus();
+        if (window.innerWidth > 768) txt.focus(); else txt.blur();
       };
       pop.appendChild(d);
     });
@@ -10965,6 +10965,15 @@ html body #emopop .emo-item:hover{transform:none!important}
     if(ctx.state==="running") ring(); else ctx.resume().then(ring).catch(function(){});
   };
 })();
+</script>
+<script>
+/* زر الإرسال ما يسحب التركيز من خانة الكتابة، فبيضل الكيبورد مفتوح */
+["pointerdown","mousedown"].forEach(function(ev){
+  document.addEventListener(ev,function(e){
+    var b=e.target.closest && e.target.closest("#send, #lmSend button:not([data-a])"), a=document.activeElement;
+    if(b && window.innerWidth<=768 && a && (a.id==="txt" || a.closest("#lmSend"))) e.preventDefault();
+  },true);
+});
 </script>
 <style>
 @media (max-width:768px){
