@@ -11081,6 +11081,17 @@ html body #emopop .emo-item:hover{transform:none!important}
   socket.on("connect",load); load();
 })();
 </script>
+<script>
+/* بعد الدخول: خانات كلمة السر المخفية ما تضل ظاهرة للمتصفح كأنها تسجيل دخول */
+setInterval(function(){
+  ["pass","regPass"].forEach(function(id){
+    var el=document.getElementById(id); if(!el) return;
+    var want=el.getClientRects().length ? "password" : "text";
+    if(el.type!==want) el.type=want;
+  });
+  var t=document.getElementById("txt"); if(t && t.getAttribute("autocomplete")!=="off") t.setAttribute("autocomplete","off");
+},500);
+</script>
 <style>
 @media (max-width:768px){
 /* وقت الكتابة: نعطي كل المساحة للشات */
