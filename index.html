@@ -11021,7 +11021,7 @@ html body #emopop .emo-item:hover{transform:none!important}
     if((ev==="msg"||ev==="pm") && d && typeof d.text==="string") arguments[1]=Object.assign({},d,{text:lmNames(d.text)});
     return emit.apply(this,arguments);
   };
-  var draft=null, box=document.createElement("div");
+  var draft=null, opened=false, box=document.createElement("div");
   function apply(E){
     if(!E) return;
     window.LMEMO={names:E.names||{},removed:E.removed||[],custom:E.custom||{}};
@@ -11036,11 +11036,12 @@ html body #emopop .emo-item:hover{transform:none!important}
   }
   function render(){
     var P=window.EmojiPack; if(!P||!draft) return;
+    if(!opened){ box.innerHTML=""; box.appendChild(btn("😊 إدارة السمايلات","#2563eb",function(){ opened=true; render(); })); return; }
     box.innerHTML='<div style="font-weight:800;margin-bottom:8px">😊 السمايلات (الاسم، إضافة، حذف)</div>';
     var grid=document.createElement("div"); grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:340px;overflow:auto";
     var ids=P.base.concat(Object.keys(draft.custom).filter(function(n){ return P.base.indexOf(n)<0; }).sort());
     ids.filter(function(n){ return draft.removed.indexOf(n)<0; }).forEach(function(n){
-      var c=document.createElement("div"); c.style.cssText="border:1px solid #d8e1ee;border-radius:10px;padding:6px;text-align:center;background:#fff;color:#1e293b";
+      var c=document.createElement("div"); c.className="lm-ecard"; c.style.cssText="border:1px solid #d8e1ee;border-radius:10px;padding:6px;text-align:center;background:#fff;color:#1e293b";
       var pic=document.createElement("div"); pic.style.cssText="height:34px;display:flex;justify-content:center;align-items:center";
       if(draft.custom[n]){ var im=document.createElement("img"); im.src=draft.custom[n]; im.style.cssText="width:30px;height:30px;object-fit:contain"; pic.appendChild(im); }
       else pic.innerHTML=P.html(n);
@@ -11069,7 +11070,7 @@ html body #emopop .emo-item:hover{transform:none!important}
       }; rd.readAsDataURL(f);
     };
     var bar=document.createElement("div"); bar.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px";
-    bar.append(btn("➕ إضافة سمايل","#2563eb",function(){ file.click(); }),
+    bar.append(btn("✖ إغلاق","#334155",function(){ opened=false; render(); }), btn("➕ إضافة سمايل","#2563eb",function(){ file.click(); }),
       btn("استرجاع المحذوف","#64748b",function(){ draft.removed=[]; render(); }),
       btn("💾 حفظ","#059669",function(){ socket.emit("admin_save_emojis",draft,function(ok){ alert(ok?"انحفظت السمايلات":"ما عندك صلاحية"); }); }), file);
     box.append(grid,bar);
@@ -11100,6 +11101,14 @@ body.lm-kb.lm-in #wrap{margin-bottom:0!important;padding:0!important}
 body.lm-kb #comp{padding-bottom:6px!important;margin-top:0!important}
 body.lm-kb #msgs{font-size:15px}
 body.lm-kb #lmSheet.on{top:var(--app-top,0px)!important;bottom:auto!important;height:var(--app-h,100%)!important}
+}
+.lm-ecard{content-visibility:auto;contain-intrinsic-size:100px 110px}
+.lm-ecard .emo-sp{animation:none!important}
+@media (max-width:768px){
+#lmBody .pm-bubble.me{margin-left:0!important;margin-right:44px!important}
+#lmBody .pm-bubble.other{margin-right:0!important;margin-left:44px!important}
+#lmBody .me .lm-av{inset-inline:auto!important;left:auto!important;right:-44px!important}
+#lmBody .other .lm-av{inset-inline:auto!important;right:auto!important;left:-44px!important}
 }
 </style>
 <script>
