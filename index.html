@@ -10975,6 +10975,32 @@ html body #emopop .emo-item:hover{transform:none!important}
   },true);
 });
 </script>
+<script>
+/* نضل على آخر رسالة بالعام والخاص، إلا إذا المستخدم طلع لفوق بإيده */
+(function(){
+  var seen=new WeakSet(), stick=new WeakMap(), touched=0;
+  function down(el){ if(el && stick.get(el)!==false) el.scrollTop=el.scrollHeight; }
+  function watch(el){
+    if(!el || seen.has(el)) return; seen.add(el); stick.set(el,true);
+    ["touchmove","wheel"].forEach(function(ev){ el.addEventListener(ev,function(){ touched=Date.now(); },{passive:true}); });
+    el.addEventListener("scroll",function(){
+      var near=el.scrollHeight-el.scrollTop-el.clientHeight<80;
+      if(near) stick.set(el,true); else if(Date.now()-touched<1500) stick.set(el,false);
+      else down(el);
+    },{passive:true});
+    el.addEventListener("load",function(){ down(el); },true);
+    new MutationObserver(function(){ down(el); }).observe(el,{childList:true,subtree:true});
+    if(window.ResizeObserver) new ResizeObserver(function(){ down(el); }).observe(el);
+    down(el);
+  }
+  function all(){ return [document.getElementById("msgs"),document.getElementById("lmBody")]; }
+  setInterval(function(){ if(window.innerWidth<=768) all().forEach(watch); },300);
+  document.addEventListener("click",function(e){
+    if(window.innerWidth>768 || !e.target.closest || !e.target.closest("#emopop, #emo, #lmEmo, #send, #lmSend")) return;
+    all().forEach(function(el){ if(!el) return; stick.set(el,true); down(el); setTimeout(function(){ down(el); },350); });
+  },true);
+})();
+</script>
 <style>
 @media (max-width:768px){
 /* وقت الكتابة: نعطي كل المساحة للشات */
