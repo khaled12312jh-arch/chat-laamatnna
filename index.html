@@ -1125,8 +1125,11 @@ body{font-family:Arial,"Simplified Arabic",Tahoma,sans-serif;background:#fff;col
   var IDS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47", "48", "49", "50", "51", "52", "53", "54", "55"];
   function apply(){
     var P = window.EmojiPack = window.EmojiPack || {};
-    P.ids = IDS.slice();
-    P.html = function(n){ n = String(n).padStart(2,"0"); return IDS.indexOf(n) < 0 ? "" : '<span class="emo-box"><span class="emo-sp e' + n + '" role="img" aria-label="emo"></span></span>'; };
+    var E = window.LMEMO || {names:{},removed:[],custom:{}};
+    P.all = IDS.concat(Object.keys(E.custom).filter(function(n){ return IDS.indexOf(n) < 0; }).sort());
+    P.base = IDS;
+    P.ids = P.all.filter(function(n){ return E.removed.indexOf(n) < 0; });
+    P.html = function(n){ n = String(n).padStart(2,"0"); var c = (window.LMEMO || {custom:{}}).custom[n]; if (c) return '<span class="emo-box"><img src="' + c + '" alt="emo" style="width:100%;height:100%;min-width:28px;min-height:28px;object-fit:contain"></span>'; return IDS.indexOf(n) < 0 ? "" : '<span class="emo-box"><span class="emo-sp e' + n + '" role="img" aria-label="emo"></span></span>'; };
     P.url = function(){ return ""; };
   }
   apply();
@@ -2781,7 +2784,7 @@ function av(n, size, gender = 'm', role = 'member', customAvatar = null) {
 
 function parseEmojiText(text) {
   const safe = escapeHtml(text);
-  return safe.replace(/(?::e|\[emo_)(\d{2})[:\]]/g, (match, num) => {
+  return window.lmNames(safe).replace(/(?::e|\[emo_)(\d{2})[:\]]/g, (match, num) => {
     if (window.EmojiPack && window.EmojiPack.html) {
       return window.EmojiPack.html(num) || match;
     }
@@ -3617,7 +3620,7 @@ function openFloatingPm(targetNick, gender = 'm', role = 'member') {
       item.innerHTML = window.EmojiPack.html(num);
       item.onclick = (e) => {
         e.stopPropagation();
-        inp.value = (inp.value ? inp.value + " " : "") + "[emo_" + num + "] ";
+        inp.value = (inp.value ? inp.value + " " : "") + window.lmCode(num) + " ";
         emoPick.classList.remove("open");
         inp.focus();
       };
@@ -5366,7 +5369,7 @@ function initEmojiPicker() {
         e.stopPropagation();
         if (e.type === "click" && Date.now() - _tapDone < 600) return;
         const txt = $("txt");
-        txt.value = (txt.value ? txt.value + " " : "") + "[emo_" + num + "] ";
+        txt.value = (txt.value ? txt.value + " " : "") + window.lmCode(num) + " ";
         pop.style.display = "none";
         if (window.innerWidth > 768) txt.focus(); else txt.blur();
       };
@@ -11001,6 +11004,80 @@ html body #emopop .emo-item:hover{transform:none!important}
   },true);
 })();
 </script>
+<script>
+/* أسماء السمايلات وإدارتها */
+(function(){
+  window.LMEMO={names:{},removed:[],custom:{}};
+  window.lmCode=function(n){ return LMEMO.names[n] ? "["+LMEMO.names[n]+"]" : "[emo_"+n+"]"; };
+  window.lmNames=function(t){
+    Object.keys(LMEMO.names).forEach(function(id){ t=t.split("["+LMEMO.names[id]+"]").join("[emo_"+id+"]"); });
+    return t;
+  };
+  var emit=socket.emit;
+  socket.emit=function(ev,d){
+    if((ev==="msg"||ev==="pm") && d && typeof d.text==="string") arguments[1]=Object.assign({},d,{text:lmNames(d.text)});
+    return emit.apply(this,arguments);
+  };
+  var draft=null, box=document.createElement("div");
+  function apply(E){
+    if(!E) return;
+    window.LMEMO={names:E.names||{},removed:E.removed||[],custom:E.custom||{}};
+    window.dispatchEvent(new Event("load"));
+    var pop=document.getElementById("emopop"); if(pop) pop.innerHTML="";
+    draft=JSON.parse(JSON.stringify(LMEMO)); render();
+  }
+  function btn(text,color,fn){
+    var b=document.createElement("button"); b.type="button"; b.textContent=text; b.onclick=fn;
+    b.style.cssText="border:0;border-radius:8px;padding:6px 10px;color:#fff;font:700 12px inherit;cursor:pointer;background:"+color;
+    return b;
+  }
+  function render(){
+    var P=window.EmojiPack; if(!P||!draft) return;
+    box.innerHTML='<div style="font-weight:800;margin-bottom:8px">😊 السمايلات (الاسم، إضافة، حذف)</div>';
+    var grid=document.createElement("div"); grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:340px;overflow:auto";
+    var ids=P.base.concat(Object.keys(draft.custom).filter(function(n){ return P.base.indexOf(n)<0; }).sort());
+    ids.filter(function(n){ return draft.removed.indexOf(n)<0; }).forEach(function(n){
+      var c=document.createElement("div"); c.style.cssText="border:1px solid #d8e1ee;border-radius:10px;padding:6px;text-align:center;background:#fff;color:#1e293b";
+      var pic=document.createElement("div"); pic.style.cssText="height:34px;display:flex;justify-content:center;align-items:center";
+      if(draft.custom[n]){ var im=document.createElement("img"); im.src=draft.custom[n]; im.style.cssText="width:30px;height:30px;object-fit:contain"; pic.appendChild(im); }
+      else pic.innerHTML=P.html(n);
+      var inp=document.createElement("input"); inp.value=draft.names[n]||""; inp.placeholder="emo_"+n; inp.maxLength=20;
+      inp.style.cssText="width:100%;box-sizing:border-box;margin:4px 0;text-align:center;font-size:12px";
+      inp.oninput=function(){ var v=inp.value.trim(); if(v) draft.names[n]=v; else delete draft.names[n]; };
+      c.append(pic,inp,btn("حذف","#dc2626",function(){
+        if(P.base.indexOf(n)<0) delete draft.custom[n]; else draft.removed.push(n);
+        delete draft.names[n]; render();
+      }));
+      grid.appendChild(c);
+    });
+    var file=document.createElement("input"); file.type="file"; file.accept="image/*"; file.hidden=true;
+    file.onchange=function(){
+      var f=file.files[0]; if(!f) return;
+      var n=null; for(var k=56;k<100;k++){ if(!draft.custom[k] && P.base.indexOf(String(k))<0){ n=String(k); break; } }
+      if(!n){ alert("وصلت للحد الأقصى للسمايلات المضافة"); return; }
+      var rd=new FileReader(); rd.onload=function(){
+        function put(src){ draft.custom[n]=src; draft.removed=draft.removed.filter(function(x){ return x!==n; }); render(); }
+        if(f.type==="image/gif"){ if(rd.result.length>90000) alert("ملف GIF كبير، الحد حوالي 60KB"); else put(rd.result); return; }
+        var img=new Image(); img.onload=function(){
+          var cv=document.createElement("canvas"); cv.width=cv.height=64;
+          var k2=Math.min(64/img.width,64/img.height), w=img.width*k2, h=img.height*k2;
+          cv.getContext("2d").drawImage(img,(64-w)/2,(64-h)/2,w,h); put(cv.toDataURL("image/png"));
+        }; img.src=rd.result;
+      }; rd.readAsDataURL(f);
+    };
+    var bar=document.createElement("div"); bar.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px";
+    bar.append(btn("➕ إضافة سمايل","#2563eb",function(){ file.click(); }),
+      btn("استرجاع المحذوف","#64748b",function(){ draft.removed=[]; render(); }),
+      btn("💾 حفظ","#059669",function(){ socket.emit("admin_save_emojis",draft,function(ok){ alert(ok?"انحفظت السمايلات":"ما عندك صلاحية"); }); }), file);
+    box.append(grid,bar);
+  }
+  box.style.cssText="margin-top:12px;border:1px solid #d8e1ee;border-radius:12px;padding:12px";
+  var view=document.getElementById("dashBotNewsView"); if(view) view.appendChild(box);
+  socket.on("emojis_updated",apply);
+  function load(){ socket.emit("get_emojis",apply); }
+  socket.on("connect",load); load();
+})();
+</script>
 <style>
 @media (max-width:768px){
 /* وقت الكتابة: نعطي كل المساحة للشات */
@@ -11211,7 +11288,7 @@ function lmToast(text){
     sheet.querySelector("[data-a=emo]").onclick=function(){
       if(!emo.children.length && window.EmojiPack) (window.EmojiPack.ids||[]).forEach(function(num){
         var b=document.createElement("button"); b.type="button"; b.innerHTML=window.EmojiPack.html(num);
-        b.onclick=function(){ inp.value+=(inp.value?" ":"")+"[emo_"+num+"] "; emo.hidden=true; };
+        b.onclick=function(){ inp.value+=(inp.value?" ":"")+window.lmCode(num)+" "; emo.hidden=true; };
         emo.appendChild(b);
       });
       emo.hidden=!emo.hidden;

@@ -2532,6 +2532,26 @@ io.on("connection", socket => {
   });
 
   // Admin Marquee & Bot settings
+  // ===== السمايلات: الأسماء والإضافة والحذف =====
+  socket.on("get_emojis", (cb) => { if (typeof cb === "function") cb(siteSettings.emojis || { names: {}, removed: [], custom: {} }); });
+  socket.on("admin_save_emojis", (d, cb) => {
+    const u = users.get(socket.id);
+    if (!ownerCan(u, "site") || !d) return typeof cb === "function" && cb(false);
+    const out = { names: {}, removed: [], custom: {} };
+    for (const [id, name] of Object.entries(d.names || {})) {
+      const n = String(name).replace(/[\[\]<>:"'&]/g, "").trim().slice(0, 20);
+      if (/^\d{2}$/.test(id) && n) out.names[id] = n;
+    }
+    out.removed = (Array.isArray(d.removed) ? d.removed : []).filter(x => /^\d{2}$/.test(x));
+    for (const [id, src] of Object.entries(d.custom || {})) {
+      if (/^\d{2}$/.test(id) && /^data:image\/(png|gif|webp|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(src) && src.length <= 90000) out.custom[id] = src;
+    }
+    siteSettings.emojis = out;
+    saveSettings();
+    io.emit("emojis_updated", out);
+    if (typeof cb === "function") cb(true);
+  });
+
   socket.on("admin_update_marquee", ({ enabled, text }) => {
     const u = users.get(socket.id);
     if (!ownerCan(u, "site")) return;
