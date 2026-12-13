@@ -2784,7 +2784,7 @@ function av(n, size, gender = 'm', role = 'member', customAvatar = null) {
 
 function parseEmojiText(text) {
   const safe = escapeHtml(text);
-  return window.lmNames(safe).replace(/(?::e|\[emo_)(\d{2})[:\]]/g, (match, num) => {
+  return safe.replace(/(?::e|\[emo_)(\d{2})[:\]]/g, (match, num) => {
     if (window.EmojiPack && window.EmojiPack.html) {
       return window.EmojiPack.html(num) || match;
     }
@@ -5038,7 +5038,7 @@ function send(){
   if (socket.connected) {
     try {
       const meU = (typeof users !== "undefined" && users.find) ? (users.find(x => x.nick === me) || {}) : {};
-      const localText = t.replace(/[\u0000-\u001f<>]/g, "").replace(/javascript:/gi, "").replace(/onerror=/gi, "").replace(/onload=/gi, "").trim().slice(0, 500);
+      const localText = (window.lmNames ? lmNames(t) : t).replace(/[\u0000-\u001f<>]/g, "").replace(/javascript:/gi, "").replace(/onerror=/gi, "").replace(/onload=/gi, "").trim().slice(0, 500);
       const el = localText ? row({
         msgId, nick: me, role: myRole, badge: myBadge || meU.badge, isOwner, admin: isAdmin, isSuper, isMod, isVip,
         gender, ncolor: meU.ncolor, customAvatar: meU.customAvatar || myCustomAvatar || null,
@@ -11008,9 +11008,12 @@ html body #emopop .emo-item:hover{transform:none!important}
 /* أسماء السمايلات وإدارتها */
 (function(){
   window.LMEMO={names:{},removed:[],custom:{}};
-  window.lmCode=function(n){ return LMEMO.names[n] ? "["+LMEMO.names[n]+"]" : "[emo_"+n+"]"; };
+  window.lmCode=function(n){ return LMEMO.names[n] || "[emo_"+n+"]"; };
   window.lmNames=function(t){
-    Object.keys(LMEMO.names).forEach(function(id){ t=t.split("["+LMEMO.names[id]+"]").join("[emo_"+id+"]"); });
+    Object.keys(LMEMO.names).sort(function(x,y){ return LMEMO.names[y].length-LMEMO.names[x].length; }).forEach(function(id){
+      var n=LMEMO.names[id].replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+      t=t.replace(new RegExp("(^|\\s)\\[?"+n+"\\]?(?=\\s|$)","g"),"$1[emo_"+id+"]");
+    });
     return t;
   };
   var emit=socket.emit;

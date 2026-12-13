@@ -2539,7 +2539,7 @@ io.on("connection", socket => {
     if (!ownerCan(u, "site") || !d) return typeof cb === "function" && cb(false);
     const out = { names: {}, removed: [], custom: {} };
     for (const [id, name] of Object.entries(d.names || {})) {
-      const n = String(name).replace(/[\[\]<>:"'&]/g, "").trim().slice(0, 20);
+      const n = String(name).replace(/[\[\]<>]/g, "").trim().slice(0, 20);
       if (/^\d{2}$/.test(id) && n) out.names[id] = n;
     }
     out.removed = (Array.isArray(d.removed) ? d.removed : []).filter(x => /^\d{2}$/.test(x));
