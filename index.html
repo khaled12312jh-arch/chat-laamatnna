@@ -3851,7 +3851,11 @@ function appendPmMessage(msg, isAccepted = false) {
   let winObj = openPmWindows[targetNick];
   // التلفون: المحادثة بتنعرض جوّا تبويب الخاص، بدون نافذة وبدون طلب قبول
   if (window.innerWidth <= 768) {
-    if (!isMe) { playPmChime(); if (window.lmCur !== targetNick) lmToast("💬 " + targetNick + " بعتلك رسالة"); }
+    if (!isMe) {
+      var pmTab = document.querySelector('#lmTabs [data-t="pm"]');
+      if (!(pmTab && pmTab.classList.contains("on")) && !window.lmRang) { window.lmRang = true; playPmChime(); }
+      if (window.lmCur !== targetNick) lmToast("💬 " + targetNick + " بعتلك رسالة");
+    }
     return;
   }
   if (!winObj) {
@@ -11104,12 +11108,6 @@ body.lm-kb #lmSheet.on{top:var(--app-top,0px)!important;bottom:auto!important;he
 }
 .lm-ecard{content-visibility:auto;contain-intrinsic-size:100px 110px}
 .lm-ecard .emo-sp{animation:none!important}
-@media (max-width:768px){
-#lmBody .pm-bubble.me{margin-left:0!important;margin-right:44px!important}
-#lmBody .pm-bubble.other{margin-right:0!important;margin-left:44px!important}
-#lmBody .me .lm-av{inset-inline:auto!important;left:auto!important;right:-44px!important}
-#lmBody .other .lm-av{inset-inline:auto!important;right:auto!important;left:-44px!important}
-}
 </style>
 <script>
 (function(){
@@ -11173,11 +11171,15 @@ body.lm-in #lmTabs{display:flex}
 }
 @media (max-width:768px){
 #lmBody .pm-bubble{position:relative;overflow:visible!important;max-width:75%!important}
-#lmBody .pm-bubble.me{margin-inline:44px 0!important}
-#lmBody .pm-bubble.other{margin-inline:0 44px!important}
+
+
 #lmBody .lm-av{position:absolute;top:0;width:36px!important;height:36px!important;border-radius:50%;object-fit:cover}
-#lmBody .me .lm-av{inset-inline-start:-44px}
-#lmBody .other .lm-av{inset-inline-end:-44px}
+
+
+#lmBody .pm-bubble.me{margin:0 44px 0 0!important}
+#lmBody .pm-bubble.other{margin:0 0 0 44px!important}
+#lmBody .me .lm-av{right:-44px;left:auto}
+#lmBody .other .lm-av{left:-44px;right:auto}
 #lmBody .lm-nm{font-size:11px;font-weight:700;opacity:.8}
 #lmHead .pm-header-btns{margin-inline-start:auto}
 #lmHead .pm-btn-call{background:#3b82d6;color:#fff;width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center}
@@ -11289,7 +11291,7 @@ function lmToast(text){
   }
   var view=null;
   function chat(n,i){
-    sync(); tab="pm"; window.lmCur=n; pm[n]=pm[n]||0; pm[n]=0; save("lmPm",pm);
+    sync(); tab="pm"; window.lmRang=false; window.lmCur=n; pm[n]=pm[n]||0; pm[n]=0; save("lmPm",pm);
     sheet.textContent=""; sheet.classList.add("on","chat");
     nav.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.t==="pm"); });
     sheet.innerHTML='<div id="lmHead"><button type="button">رجوع</button><img alt=""><span class="pm-header-name"></span><div class="pm-header-btns"></div></div><div id="lmBody"></div><div id="lmEmo" hidden></div><div id="lmSend"><button type="button" data-a="emo" aria-label="سمايلات"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3b82d6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="#3b82d6" fill-opacity=".18"/><path d="M8 14q4 4 8 0M9 9.5h.01M15 9.5h.01"/></svg></button><button type="button" data-a="pic" aria-label="صورة"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3b82d6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3" fill="#3b82d6" fill-opacity=".18"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg></button><input type="file" accept="image/*" hidden><input maxlength="500" autocomplete="off" placeholder="اكتب رسالتك…"><button type="button">إرسال</button></div>';
@@ -11338,6 +11340,7 @@ function lmToast(text){
   function prune(){ Object.keys(pm).forEach(function(n){ socket.emit("get_pm_history",{targetNick:n},function(h){ if(!h||!h.length){ delete pm[n]; save("lmPm",pm); } else setLast(n,h[h.length-1]); if(tab==="pm"&&!window.lmCur) draw(); }); }); }
   nav.addEventListener("click",function(e){
     var b=e.target.closest("button"); if(!b) return; var t=b.dataset.t;
+    if(t==="pm") window.lmRang=false;
     if(t==="more"){ go("rooms"); openMobileSide(); setMenuOpen(true); return; }
     closeMobileSide(); go(t); if(t==="pm") prune();
   });
