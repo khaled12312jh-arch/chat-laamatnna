@@ -129,8 +129,8 @@ function stripEmoji(t) {
 }
 
 const ROOMS = [
-  "لمتنا", "🇵🇸 روم فلسطين", "🇯🇴 روم الاردن", "🇱🇧 روم لبنان", "🇸🇾 روم سوريا", "🇮🇶 روم العراق",
-  "🇪🇬 روم مصر", "🇩🇿 روم الجزائر", "🌴 روم الخليج", "☕ كافيه لمتنا"
+  "حكاوينا", "🇵🇸 روم فلسطين", "🇯🇴 روم الاردن", "🇱🇧 روم لبنان", "🇸🇾 روم سوريا", "🇮🇶 روم العراق",
+  "🇪🇬 روم مصر", "🇩🇿 روم الجزائر", "🌴 روم الخليج", "☕ كافيه حكاوينا"
 ];
 const HISTORY = 20;
 
@@ -300,7 +300,7 @@ const SETTINGS_FILE = path.join(__dirname, "settings.json");
 let siteSettings = {
   marquee: {
     enabled: false,
-    text: "أهلاً وسهلاً بكم في شات لمتنا.. نتمنى لكم أسعد الأوقات 🌙🌸"
+    text: "أهلاً وسهلاً بكم في شات حكاوينا.. نتمنى لكم أسعد الأوقات 🌙🌸"
   },
   bot: {
     welcomeEnabled: true,
@@ -312,7 +312,7 @@ let siteSettings = {
   youtube: { mode: "members" },  // مين بيقدر يبعت أغنية يوتيوب بالشات: all | members | staff | off
   roomAccess: {},  // صلاحية دخول كل غرفة: { "اسم الغرفة": "members" | "guests" } (الباقي مفتوح للجميع)
   lockedRooms: [],  // الغرف المقفلة (يتحكم فيها المالك فقط من لوحة الإدارة)
-  audio: { enabled: true, room: "☕ كافيه لمتنا", mic: "vip", cafeMembersOnly: true },  // الصوتيات: تشغيل/إطفاء + الغرفة المفعّلة فيها (المالك فقط)
+  audio: { enabled: true, room: "☕ كافيه حكاوينا", mic: "vip", cafeMembersOnly: true },  // الصوتيات: تشغيل/إطفاء + الغرفة المفعّلة فيها (المالك فقط)
   security: { readOnly: false, membersOnly: false, readOnlyMsg: "", filterOn: false, words: [], spamOn: false, maxMsgs: 5, windowSec: 10, dupLimit: 3, cooldownSec: 60 }
 };
 
@@ -327,6 +327,16 @@ function loadSettings() {
   }
 }
 loadSettings();
+
+// ترحيل الاسم القديم (لمتنا) إلى الاسم الجديد (حكاوينا) داخل الإعدادات المحفوظة: أسماء الغرف + النصوص
+(function migrateBrandName() {
+  try {
+    const before = JSON.stringify(siteSettings);
+    if (before.indexOf("\u0644\u0645\u062a\u0646\u0627") === -1 && before.indexOf("لمتنا") === -1) return;
+    siteSettings = JSON.parse(before.split("لمتنا").join("حكاوينا"));
+    try { saveSettings(); } catch (_) {}
+  } catch (e) { console.error("brand migration:", e.message); }
+})();
 
 // ===== نظام الحماية: فلتر الكلمات + منع السبام + القراءة فقط =====
 function sanitizeSecurity(cfg) {
@@ -1433,10 +1443,10 @@ function ownerCan(u, key) {
 }
 
 // 30 Fake Online Users per Room for lively chat presence (All in Classic Brown #8b4513)
-// الأعضاء الوهميين: بس بالغرفة الأولى (لمتنا) — 42 عضو: 14 مميز + 8 أعضاء بدون رتبة + 20 زائر غير مسجل
+// الأعضاء الوهميين: بس بالغرفة الأولى (حكاوينا) — 42 عضو: 14 مميز + 8 أعضاء بدون رتبة + 20 زائر غير مسجل
 // بيبينوا بالقائمة والعدّاد بس (ما بيكتبوا ولا بيردوا). لتعديل العدد أو الأسماء غيّر المصفوفة هون.
 const FAKE_USERS = {
-  "لمتنا": [
+  "حكاوينا": [
     { nick: "حنين الروح", gender: "f", role: "vip", ncolor: "#9333ea" },
     { nick: "عاصف القدس", gender: "m", role: "vip", ncolor: "#9333ea" },
     { nick: "ميار الحلوة", gender: "f", role: "vip", ncolor: "#9333ea" },
@@ -1950,7 +1960,7 @@ const isStaffUser = u => !!(u && (u.isOwner || u.admin || u.isSuper || u.isMod |
 const ROOM_ACCESS_MODES = ["all", "members", "guests"];  // الجميع | المسجلين فقط | الزوار (غير المسجلين) فقط
 const getRoomAccess = () => (siteSettings.roomAccess && typeof siteSettings.roomAccess === "object" && !Array.isArray(siteSettings.roomAccess)) ? siteSettings.roomAccess : {};
 const getLockedRooms = () => Array.isArray(siteSettings.lockedRooms) ? siteSettings.lockedRooms : [];
-// سبب منع الدخول: "locked" غرفة مقفلة | "members" غرفة كافيه لمتنا للمسجلين فقط | null مسموح
+// سبب منع الدخول: "locked" غرفة مقفلة | "members" غرفة كافيه حكاوينا للمسجلين فقط | null مسموح
 const roomDeny = (u, room) => {
   if (isStaffUser(u)) return null;
   if (getLockedRooms().includes(room)) return "locked";
@@ -1965,7 +1975,7 @@ const canEnterRoom = (u, room) => !roomDeny(u, room);
 // ===== الصوتيات (غرفة صوتية مباشرة عبر WebRTC) =====
 // السيرفر هنا بس وسيط إشارات (signaling): الصوت نفسه بيمشي مباشرة بين المتصفحات.
 // بيشتغل بغرفة وحدة بس (الغرفة المحددة بالإعدادات)، والمالك بيطفيه أو بينقله لأي غرفة من لوحة الإدارة.
-const AUDIO_DEFAULT_ROOM = "☕ كافيه لمتنا";
+const AUDIO_DEFAULT_ROOM = "☕ كافيه حكاوينا";
 const AUDIO_MAX_SPEAKERS = 6;                 // أقصى عدد متحدثين بنفس الوقت (كل متحدث بيبعت صوته لكل مستمع)
 const audioSpeakers = new Map();              // socket.id -> { nick, muted }
 const audioListeners = new Set();             // socket.id للي فاتحين الصوت
@@ -1975,7 +1985,7 @@ function getAudioCfg() {
     enabled: a.enabled !== false,
     room: ROOMS.includes(a.room) ? a.room : AUDIO_DEFAULT_ROOM,
     mic: AUDIO_MIC_MODES.includes(a.mic) ? a.mic : "vip",          // مين بيقدر يطلع على المايك
-    cafeMembersOnly: a.cafeMembersOnly !== false                    // دخول غرفة كافيه لمتنا للمسجلين فقط
+    cafeMembersOnly: a.cafeMembersOnly !== false                    // دخول غرفة كافيه حكاوينا للمسجلين فقط
   };
 }
 // مين بيقدر يطلع على المايك: all الجميع | members المسجلين | vip مميز وفوق | staff الطاقم فقط
@@ -2058,10 +2068,10 @@ const DEFAULT_BOT_REMINDERS = [
   "📜 تذكير: نرجو من الجميع الالتزام بالقوانين، والتحلي بالاحترام المتبادل لتبقى أوقاتنا راقية وجميلة 🌟",
   "💎 تذكير: احجز اسمك الآن وسجّل عضويتك مجاناً لتستمتع بكامل الميزات وتحفظ رتبتك الدائمة 👑",
   "🕊️ لا إله إلا أنت سبحانك إني كنت من الظالمين.. أستغفر الله العظيم وأتوب إليه ✨",
-  "🎶 استمتعوا بأجمل الأغاني والموسيقى المختارة عبر راديو لمتنا المباشر 📻",
-  "🌹 الكلمة الطيبة صدقة.. نتمنى لكم أسعد وأجمل الأوقات في شات لمتنا ❤️",
+  "🎶 استمتعوا بأجمل الأغاني والموسيقى المختارة عبر راديو حكاوينا المباشر 📻",
+  "🌹 الكلمة الطيبة صدقة.. نتمنى لكم أسعد وأجمل الأوقات في شات حكاوينا ❤️",
   "🌿 لا حول ولا قوة إلا بالله العلي العظيم.. كنز من كنوز الجنة 🌿",
-  "🌙 شات لمتنا يرحب بكم دائماً، أهلاً وسهلاً بالجميع من كل مكان 🌸"
+  "🌙 شات حكاوينا يرحب بكم دائماً، أهلاً وسهلاً بالجميع من كل مكان 🌸"
 ];
 
 let botReminderIdx = 0;
@@ -2769,7 +2779,7 @@ io.on("connection", socket => {
       }
       addAuditLog(u.nick, `تغيير من يطلع على المايك إلى (${mic})`);
     }
-    if (cafeMembersOnly !== prev.cafeMembersOnly) addAuditLog(u.nick, `دخول كافيه لمتنا للمسجلين فقط: ${cafeMembersOnly ? "شغّال" : "مطفي"}`);
+    if (cafeMembersOnly !== prev.cafeMembersOnly) addAuditLog(u.nick, `دخول كافيه حكاوينا للمسجلين فقط: ${cafeMembersOnly ? "شغّال" : "مطفي"}`);
     if (prev.enabled !== enabled || prev.room !== room) {
       audioClearAll();
       if (prev.enabled && (!enabled || prev.room !== room)) sys(prev.room, "🎙️ تم إيقاف الصوتيات في هذه الغرفة من قبل الإدارة");
