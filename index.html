@@ -1236,16 +1236,26 @@ body{font-family:Arial,"Simplified Arabic",Tahoma,sans-serif;background:#fff;col
 @media (max-width:768px){.lm-brand{font-size:17px !important}.head-logo-badge{border-radius:10px !important}}
 @media (prefers-reduced-motion:reduce){.head-logo-badge::after{animation:none}.lm-brand{animation:none !important}}
 </style>
-<style id="header-one-row">
+<style id="radio-glass">
+#top #dardashati-radio{display:flex !important;align-items:center !important;gap:12px !important;box-sizing:border-box !important;width:360px !important;max-width:100% !important;padding:8px 12px !important;background:#eef0ff !important;border:1px solid #c7d2fe !important;border-radius:32px !important}
+#top #radio-play-btn{width:44px !important;height:44px !important;min-width:44px !important;font-size:15px !important;flex:none !important;background:#4f46e5 !important;color:#fff !important;border-radius:50% !important}
+#top #dardashati-radio .lmr-info{flex:1 !important;min-width:0 !important}
+#top #dardashati-radio .lmr-title{font-size:15px !important;font-weight:900;color:#312e81}
+#top #dardashati-radio .lmr-live{font-size:12px;color:#475569}
+#top #radio-vol-label{display:none !important}
+#top #dardashati-radio .lmr-eq{display:flex !important;align-items:center !important;gap:3px !important;width:auto !important;height:28px !important}
+#top #dardashati-radio .lmr-eq i{flex:none;width:3px;height:10px;background:#6366f1;opacity:1}
+#top #dardashati-radio .lmr-eq i:nth-child(2){height:20px}
+#top #dardashati-radio .lmr-eq i:nth-child(3){height:14px}
+#top #dardashati-radio .lmr-eq i:nth-child(4){height:26px}
+#top #dardashati-radio .lmr-eq i:nth-child(5){height:12px}
+#top #radio-volume{width:80px !important;max-width:80px !important;flex:none !important}
 @media (max-width:768px){
-#top{flex-wrap:nowrap !important;gap:6px !important}
-#top > *{min-width:0}
-#dardashati-radio{order:0 !important;flex:0 1 auto !important;min-width:0 !important}
-#radio-volume{width:40px !important;max-width:40px !important}
-.lm-brand{font-size:15px !important}
+#top #dardashati-radio{order:3 !important;flex:1 0 100% !important;width:100% !important}
 }
-@media (max-width:420px){
-#dardashati-radio .lmr-title{font-size:0 !important;gap:0 !important}
+@media (max-width:360px){
+#top #dardashati-radio{gap:8px !important}
+#top #radio-volume{width:60px !important}
 }
 </style>
 
@@ -1803,9 +1813,10 @@ body{font-family:Arial,"Simplified Arabic",Tahoma,sans-serif;background:#fff;col
     <button id="radio-play-btn" class="lmr-btn" type="button" title="تشغيل / إيقاف الراديو"><span id="radio-btn-icon">▶</span></button>
     <div class="lmr-info">
       <div class="lmr-title"><span id="radio-status-dot"></span>راديو حكاوينا</div>
+      <div class="lmr-live">بث مباشر</div>
       <div id="radio-vol-label" class="lmr-sub">الصوت 80%</div>
     </div>
-    <div class="lmr-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="lmr-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <input type="range" id="radio-volume" min="0" max="100" value="80" title="التحكم بمستوى الصوت لنفسك">
     <audio id="radio-audio-core" preload="none"></audio>
   </div>
