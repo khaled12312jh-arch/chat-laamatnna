@@ -1236,6 +1236,19 @@ body{font-family:Arial,"Simplified Arabic",Tahoma,sans-serif;background:#fff;col
 @media (max-width:768px){.lm-brand{font-size:17px !important}.head-logo-badge{border-radius:10px !important}}
 @media (prefers-reduced-motion:reduce){.head-logo-badge::after{animation:none}.lm-brand{animation:none !important}}
 </style>
+<style id="header-one-row">
+@media (max-width:768px){
+#top{flex-wrap:nowrap !important;gap:6px !important}
+#top > *{min-width:0}
+#dardashati-radio{order:0 !important;flex:0 1 auto !important;min-width:0 !important}
+#radio-volume{width:40px !important;max-width:40px !important}
+.lm-brand{font-size:15px !important}
+}
+@media (max-width:420px){
+#dardashati-radio .lmr-title{font-size:0 !important;gap:0 !important}
+}
+</style>
+
 <style id="mobile-pro">
 /* ===== تحسينات الموبايل (mobile-pro) ===== */
 @media (max-width:768px){
@@ -5399,6 +5412,8 @@ function initEmojiPicker() {
         pop.style.display = "none";
         if (window.innerWidth > 768) txt.focus(); else txt.blur();
       };
+      // منع "اختراق" الكبسة لِما وراء قائمة السمايلات على التلفون
+      d.addEventListener("touchend", (e) => { if (Date.now() - _tapDone < 600 && e.cancelable) e.preventDefault(); }, {passive:false});
       pop.appendChild(d);
     });
   }
