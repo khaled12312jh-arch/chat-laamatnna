@@ -636,7 +636,7 @@ if (compression) app.use(compression());
 app.get("/healthz", (req, res) => res.type("text").send("ok"));
 
 // ===== robots.txt و sitemap.xml (لمحركات البحث) =====
-const SITE_URL = (process.env.SITE_URL || "https://chat-laamatnna.onrender.com").replace(/\/+$/, "");
+const SITE_URL = (process.env.SITE_URL || "https://chat-hakaweena.onrender.com").replace(/\/+$/, "");
 app.get("/robots.txt", (req, res) => {
   res.type("text/plain").set("Cache-Control", "public, max-age=3600").send(
     "User-agent: *\n" +

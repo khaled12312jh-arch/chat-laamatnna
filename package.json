@@ -1,7 +1,7 @@
 {
-  "name": "chat-laamatnna",
+  "name": "chat-hakaweena",
   "version": "1.0.0",
-  "description": "شات لمتنا",
+  "description": "شات حكاوينا",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
