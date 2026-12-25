@@ -51,6 +51,10 @@ async function initMongo() {
       console.log(`🍃 [MongoDB Atlas] Seeded ${Object.keys(currentAccs).length} accounts to cloud database.`);
     }
 
+    // الكتم
+    const cloudMutes = await mongoDb.collection("app_data").findOne({ _id: "mutes" });
+    if (cloudMutes && Array.isArray(cloudMutes.data)) mutes = cloudMutes.data;
+
     // 2. Sync Bans
     const cloudBansDoc = await mongoDb.collection("app_data").findOne({ _id: "bans" });
     if (cloudBansDoc && cloudBansDoc.data) {
@@ -1319,7 +1323,31 @@ function withRockets(list) {
   if (!rocketLog.length) return list;
   return list.concat(rocketLog).sort((x, y) => (x.ts || 0) - (y.ts || 0));
 }
-const muted = new Set();                 // nicks
+// الكتم: مربوط بالاسم + الجهاز + الآي بي، حتى ما ينفك بتغيير الاسم
+const MUTES_FILE = path.join(__dirname, "mutes.json");
+let mutes = []; // { nick, ip, dids }
+try { if (fs.existsSync(MUTES_FILE)) mutes = JSON.parse(fs.readFileSync(MUTES_FILE, "utf-8")) || []; } catch (e) { console.error("Error reading mutes.json:", e.message); }
+function saveMutes() {
+  fs.writeFile(MUTES_FILE, JSON.stringify(mutes), "utf-8", e => { if (e) console.error("Error saving mutes.json:", e.message); });
+  if (mongoDb) mongoDb.collection("app_data").updateOne({ _id: "mutes" }, { $set: { data: mutes, updatedAt: new Date() } }, { upsert: true })
+    .catch(e => console.error("Mongo saveMutes error:", e.message));
+}
+function muteMatches(r, nick, u) {
+  if (r.nick === String(nick || "").toLowerCase()) return true;
+  if (!u || u.nick === MASTER_NICK || u.isOwner || u.admin || u.isSuper || u.isMod) return false; // الإدارة ما بتنكتم بسبب جهاز/شبكة مشتركة
+  if (u.did && (r.dids || []).includes(u.did)) return true;
+  return !u.isRegistered && !!r.ip && r.ip === u.ip; // الآي بي للزوار بس، حتى ما نظلم الأعضاء
+}
+const isMuted = (nick, u) => mutes.some(r => muteMatches(r, nick, u));
+function addMute(nick, u) {
+  removeMute(nick, u, false);
+  mutes.push({ nick: String(nick).toLowerCase(), ip: (u && u.ip) || "", dids: deviceIdsOfNick(nick, u) });
+  saveMutes();
+}
+function removeMute(nick, u, save = true) {
+  mutes = mutes.filter(r => !muteMatches(r, nick, u));
+  if (save) saveMutes();
+}
 
 // Rate limiting & Anti-flood protection (حماية ضد الإغراق والسبام)
 const ipConnTracker = new Map(); // ip -> count
@@ -1367,7 +1395,7 @@ function formatUserData(u) {
     statusMsg: u.statusMsg || "متصل",
     isAway: !!u.isAway,
     isBusy: !!u.isBusy,
-    isMuted: muted.has(u.nick),
+    isMuted: isMuted(u.nick, u),
     isHidden: !!u.isHidden
   };
 }
@@ -2389,7 +2417,8 @@ io.on("connection", socket => {
       socket.emit("room_menu", { rooms: ROOMS, audio: audioSnapshot() });
       socket.emit("room_counts", getRoomCounts());
     } else {
-      enter(socket, u, ROOMS.find(r => canEnterRoom(u, r)) || ROOMS[0], isResumingGrace);
+      // بدون ترحيب بس إذا كان فعلاً جوّا غرفة من شوي (ريفرش أو انقطاع قصير)
+      enter(socket, u, ROOMS.find(r => canEnterRoom(u, r)) || ROOMS[0], !!(_prevUser && _prevUser.room));
     }
   });
 
@@ -2455,7 +2484,7 @@ io.on("connection", socket => {
     // No flood restriction
     u.last = now;
 
-    if (muted.has(u.nick)) {
+    if (isMuted(u.nick, u)) {
       { socket.emit("sys", { text: "أنت مكتوم من الإدارة ولا يمكنك الكتابة حالياً", ts: now }); return ack(false); }
     }
 
@@ -2711,7 +2740,7 @@ io.on("connection", socket => {
     const x = audioCtx(socket);
     if (!x) return reply({ error: "الصوتيات مش شغالة بهالغرفة" });
     if (on) {
-      if (muted.has(x.u.nick)) return reply({ error: "أنت مكتوم، ما بتقدر تطلع على المايك" });
+      if (isMuted(x.u.nick, x.u)) return reply({ error: "أنت مكتوم، ما بتقدر تطلع على المايك" });
       const denied = audioMicDenied(x.u, x.c.mic);
       if (denied) return reply({ error: denied });
       if (!audioSpeakers.has(socket.id) && audioSpeakers.size >= AUDIO_MAX_SPEAKERS) {
@@ -2829,7 +2858,7 @@ io.on("connection", socket => {
     if (typeof imageData === "string" && imageData.length < 8 * 1024 * 1024 && SAFE_IMG_RE.test(imageData)) {
       safeImage = imageData;
     }
-    if (!u || (!t && !fake) || (!text && !safeImage) || muted.has(u.nick)) return;
+    if (!u || (!t && !fake) || (!text && !safeImage) || isMuted(u.nick, u)) return;
     statsRecord("pm", u);
     // المالك الأساسي مخفي: ما حدا يبعتله خاص إلا لو هو اللي بدأ المحادثة معه (يعني هو بعت أول)
     // بنتصرف مثل ما يكون أوفلاين (ما بنرد بشي) عشان ما ينكشف وجوده
@@ -2955,7 +2984,7 @@ io.on("connection", socket => {
       role: acc && acc.data ? (acc.data.role || "member") : (live ? live[1].role : "guest"),
       online: !!live,
       room: live ? live[1].room : null,
-      muted: muted.has((acc && acc.name) || nick),
+      muted: isMuted((acc && acc.name) || nick, live ? live[1] : null),
       firstSeen: m ? m.firstSeen : null,
       lastSeen: m ? m.lastSeen : null,
       logins: m ? (m.logins || []).slice(-15).reverse() : [],
@@ -2973,7 +3002,7 @@ io.on("connection", socket => {
   // مؤشر "عم يكتب..." بالخاص
   socket.on("pm_typing", ({ to, typing } = {}) => {
     const u = users.get(socket.id);
-    if (!u || muted.has(u.nick)) return;
+    if (!u || isMuted(u.nick, u)) return;
     const nowT = Date.now();
     if (nowT - (socket._lastTypingAt || 0) < 700 && typing) return;
     socket._lastTypingAt = nowT;
@@ -3002,7 +3031,7 @@ io.on("connection", socket => {
     const u = users.get(socket.id);
     if (!ownerCan(u, "alert")) return socket.emit("admin_notice", "الرسالة الصاروخية مخصصة حصرياً للمالك!");
     const text = clean(d && d.text, 200);
-    if (!text || muted.has(u.nick) || Date.now() - u.rl < 10000) return;
+    if (!text || isMuted(u.nick, u) || Date.now() - u.rl < 10000) return;
     u.rl = Date.now();
     const rm = {
       isRocket: true,
@@ -3029,7 +3058,7 @@ io.on("connection", socket => {
     if (!u) return cb({ ok: false, error: "سجّل دخولك أول" });
     const ia = getIA();
     if (!ia.enabled) return cb({ ok: false, error: "التنبيه الفوري متوقف حالياً" });
-    if (muted.has(u.nick)) return cb({ ok: false, error: "أنت مكتوم حالياً" });
+    if (isMuted(u.nick, u)) return cb({ ok: false, error: "أنت مكتوم حالياً" });
     d = d || {};
     const text = clean(d.text, 120);
     const t = byNick(clean(d.to, 20));
@@ -3218,14 +3247,14 @@ io.on("connection", socket => {
     } else if (action === "mute" && tEntry) {
       if (!permOf(u, "mute", _staff)) return socket.emit("admin_notice", "⚠️ ما عندك صلاحية الكتم");
       if (tEntry[1].admin && !u.isOwner) return socket.emit("admin_notice", "لا تملك صلاحية كتم الأدمن");
-      muted.add(nick);
-      for (const [sid, x] of users.entries()) { if (x && x.nick === nick) io.to(sid).emit("muted", { by: u.nick, ts: Date.now() }); }
+      addMute(nick, tEntry[1]);
+      for (const [sid, x] of users.entries()) { if (x && isMuted(x.nick, x)) io.to(sid).emit("muted", { by: u.nick, ts: Date.now() }); }
       sysKeep(tEntry[1].room, `🔇 تم كتم ${nick} بواسطة الإدارة`);
       if (tEntry[1].room) sendUsers(tEntry[1].room);
       addAuditLog(u.nick, `كتم العضو [ ${nick} ]`);
     } else if (action === "unmute") {
       if (!permOf(u, "mute", _staff)) return socket.emit("admin_notice", "⚠️ ما عندك صلاحية الكتم");
-      muted.delete(nick);
+      removeMute(nick, tEntry ? tEntry[1] : null);
       if (tEntry) {
         sysKeep(tEntry[1].room, `🔊 رُفع الكتم عن ${nick}`);
         if (tEntry[1].room) sendUsers(tEntry[1].room);
@@ -4177,7 +4206,7 @@ io.on("connection", socket => {
       if (!u || !u.room) return cb({ error: "سجّل دخولك أول" });
       const deny = ytDenyReason(u);
       if (deny) return cb({ error: deny });
-      if (muted.has(u.nick)) return cb({ error: "أنت مكتوم من الإدارة" });
+      if (isMuted(u.nick, u)) return cb({ error: "أنت مكتوم من الإدارة" });
       const id = d && d.id;
       if (typeof id !== "string" || !YT_ID_RE.test(id)) return cb({ error: "فيديو غير صالح" });
       const staff = ytIsStaff(u);
