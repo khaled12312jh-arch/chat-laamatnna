@@ -2174,6 +2174,7 @@ io.on("connection", socket => {
   normalizeBot();
   // Send current site settings (marquee & bot) on connect
   socket.emit("site_settings", publicSettings());
+  socket.emit("font_colors", siteSettings.fontColors || []);
   socket.emit("security_settings", getSec());
 
   // Check IP Ban
@@ -3785,6 +3786,21 @@ io.on("connection", socket => {
     ps.emit("call_signal", { data: d.data });
   });
   socket.on("disconnect", () => { if (socket._callPeer) endCallFor(socket, "left"); });
+
+  // قائمة ألوان الخط المضافة من الإدارة (المالك فقط)
+  socket.on("admin_font_color", (d, cb) => {
+    if (typeof cb !== "function") cb = () => {};
+    const u = users.get(socket.id);
+    if (!ownerCan(u, "site")) return cb({ error: "هذه الصلاحية للمالك فقط" });
+    const color = String((d && d.color) || "").toUpperCase();
+    if (!/^#[0-9A-F]{6}$/.test(color)) return cb({ error: "لون غير صالح" });
+    const list = (siteSettings.fontColors || []).filter(c => c !== color);
+    if (d.add) list.push(color);
+    siteSettings.fontColors = list.slice(-100);
+    saveSettings();
+    io.emit("font_colors", siteSettings.fontColors);
+    cb({ ok: true });
+  });
 
   // تحكم المالك بالمكالمات: all | members | off
   socket.on("admin_update_calls", (d, cb) => {

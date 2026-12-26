@@ -11443,6 +11443,52 @@ function lmToast(text){
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
 })();
 </script>
+
+<script id="font-colors-admin">
+(function(){
+  var NEW=['#AE0404', '#EE6363', '#D42511', '#F44E25', '#AE2604', '#732B0D', '#EE8D63', '#D44C11', '#AE4804', '#F47825', '#946F38', '#F4A125', '#D48611', '#73540D', '#EEC463', '#F4CA25', '#AE8C04', '#D4AD11', '#F4F425', '#EEEE63', '#C1D411', '#8B9438', '#9DAE04', '#CAF425', '#5E730D', '#86D411', '#A1F425', '#B6EE63', '#48AE04', '#4CD411', '#8DEE63', '#63F425', '#0D730D', '#04AE04', '#11D411', '#25F425', '#63EE63', '#25F44E', '#11D438', '#04AE37', '#63EE8D', '#38945D', '#25F48C', '#0D7340', '#11D473', '#04AE6A', '#63EEC4', '#25F4B6', '#11D49A', '#04AE8C', '#38948B', '#04AEAE', '#11D4D4', '#25F4F4', '#63EEEE', '#0D6973', '#11ADD4', '#25B6F4', '#1186D4', '#386F94', '#0D4073', '#0459AE', '#258CF4', '#115FD4', '#639AEE', '#0437AE', '#1138D4', '#254EF4', '#384A94', '#0404AE', '#1111D4', '#2525F4', '#6325F4', '#8D63EE', '#4C11D4', '#4804AE', '#5D3894', '#8C25F4', '#B663EE', '#4A0D73', '#8611D4', '#7B04AE', '#B625F4', '#C111D4', '#AE04AE', '#F425F4', '#D411AD', '#F425CA', '#AE047B', '#EE63C4', '#730D54', '#943878', '#D41186', '#F425A1', '#AE0448', '#D4115F', '#943854', '#AE0426', '#D41138', '#730D21'];
+  var added=[];
+  function el(t,css,txt){var e=document.createElement(t);if(css)e.style.cssText=css;if(txt)e.textContent=txt;return e;}
+  function drawPalette(){
+    var g=$("colorGrid"); if(!g) return;
+    g.querySelectorAll(".sw.extra").forEach(function(x){x.remove();});
+    added.forEach(function(c){
+      var b=el("button"); b.type="button"; b.className="sw extra"; b.style.background=c; b.dataset.c=c;
+      b.onclick=function(){
+        handleChatColorChange(c);
+        g.querySelectorAll(".sw").forEach(function(x){x.classList.remove("active");});
+        b.classList.add("active"); $("txt").focus();
+      };
+      g.appendChild(b);
+    });
+  }
+  function drawAdmin(){
+    var g=$("adminColorsGrid"); if(!g) return;
+    g.textContent="";
+    NEW.forEach(function(c){
+      var on=added.indexOf(c)>-1;
+      var b=el("button","aspect-ratio:1;width:100%;border-radius:8px;cursor:pointer;padding:0;color:#fff;font-weight:900;font-size:15px;text-shadow:0 0 3px #000;background:"+c+";border:"+(on?"3px solid #0f172a":"1px solid rgba(0,0,0,.15)"),on?"✓":"");
+      b.type="button"; b.title=c;
+      b.onclick=function(){
+        socket.emit("admin_font_color",{color:c,add:!on},function(r){ if(!r||!r.ok) alert((r&&r.error)||"فشل الحفظ"); });
+      };
+      g.appendChild(b);
+    });
+    $("adminColorsCount").textContent="المضاف للقائمة: "+added.length+" من "+NEW.length;
+  }
+  socket.on("font_colors",function(list){ added=Array.isArray(list)?list:[]; drawPalette(); drawAdmin(); });
+  setInterval(function(){
+    var host=$("dashBotNewsView");
+    if(!host||$("adminColorsBox")||!isOwner) return;
+    var box=el("div","background:#f8fafc;padding:12px;border-radius:10px;margin-top:12px;border:1px solid #cbd5e1"); box.id="adminColorsBox";
+    box.appendChild(el("div","font-weight:800;color:#1e293b;font-size:14px","قائمة الألوان"));
+    box.appendChild(el("div","font-size:12px;color:#64748b;margin:4px 0","اكبس على اللون لإضافته لقائمة «لون الخط»، واكبس مرة تانية لحذفه."));
+    var n=el("div","font-size:12px;font-weight:700;margin-bottom:8px;color:#334155"); n.id="adminColorsCount"; box.appendChild(n);
+    var g=el("div","display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:6px"); g.id="adminColorsGrid"; box.appendChild(g);
+    host.appendChild(box); drawAdmin();
+  },2000);
+})();
+</script>
 </body>
 </html>
 
