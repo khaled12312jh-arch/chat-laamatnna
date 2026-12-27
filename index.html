@@ -2246,46 +2246,61 @@ body{font-family:Arial,"Simplified Arabic",Tahoma,sans-serif;background:#fff;col
 </div>
 
 <!-- Profile Edit Modal (تعديل الملف الشخصي ورفع صورة من الاستوديو) -->
+<style>
+#editProfileModal .mc{width:100%;max-width:390px;max-height:92vh;overflow-y:auto;padding:0;border-radius:22px;background:#fff;direction:rtl;color:#1e2140}
+#editProfileModal .ep-head{display:flex;justify-content:space-between;align-items:flex-start;height:112px;padding:14px;box-sizing:border-box;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff}
+#editProfileModal .ep-title{display:flex;align-items:center;gap:8px;margin:0;font-size:17px;font-weight:800}
+#editProfileModal .ep-x{width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#editProfileModal #epPreviewBox{position:relative;display:block;width:96px;height:96px;margin:-48px auto 0;padding:0;border:0;background:none;cursor:pointer}
+#editProfileModal #epAvatarImg{width:96px;height:96px;box-sizing:border-box;border-radius:50%;object-fit:cover;border:4px solid #fff;background:#e6e4fb;box-shadow:0 4px 14px rgba(30,33,64,.2)}
+#editProfileModal .ep-cam{position:absolute;bottom:0;left:-4px;width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-sizing:border-box;background:#5b4be0;color:#fff;display:flex;align-items:center;justify-content:center}
+#editProfileModal .ep-hint{font-size:12px;color:#5d6180;text-align:center;margin-top:6px}
+#editProfileModal .ep-body{display:flex;flex-direction:column;gap:12px;padding:12px 18px 18px}
+#editProfileModal .ep-f{display:flex;flex-direction:column;gap:6px;text-align:right}
+#editProfileModal label{display:flex;align-items:center;gap:6px;margin:0;font-size:14px;font-weight:700;color:#1e2140}
+#editProfileModal label svg{color:#5b4be0;flex:none}
+#editProfileModal .ep-sub{font-size:12px;font-weight:400;color:#5d6180}
+#editProfileModal input[type=text],#editProfileModal textarea,#editProfileModal select{width:100%;min-width:0;height:44px;box-sizing:border-box;margin:0;padding:0 12px;border:1px solid #d9dcec;border-radius:12px;background:#f8f9ff;color:#1e2140;font-family:inherit;font-size:16px;outline:none}
+#editProfileModal textarea{height:78px;padding:8px 12px;resize:none}
+#editProfileModal input:focus,#editProfileModal textarea:focus,#editProfileModal select:focus{border-color:#5b4be0;box-shadow:0 0 0 3px rgba(91,75,224,.15)}
+#editProfileModal .ep-row{display:flex;gap:10px}
+#editProfileModal #epInfoSaveBtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border:0;border-radius:14px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}
+#editProfileModal #epInfoSaveBtn:disabled{opacity:.6}
+</style>
 <div id="editProfileModal" class="modal" style="display:none;">
-  <div class="mc" style="max-width:380px;max-height:92vh;overflow-y:auto;">
-    <h3>
-      <span>✏️ تعديل الملف الشخصي</span>
-      <span class="close" onclick="$('editProfileModal').style.display='none'">✕</span>
-    </h3>
-    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:14px;">
-      <div id="epPreviewBox" style="position:relative;cursor:pointer;">
-        <img id="epAvatarImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 90'%3E%3Crect width='90' height='90' fill='%23e5e7eb'/%3E%3Ccircle cx='45' cy='35' r='15' fill='%239ca3af'/%3E%3Cellipse cx='45' cy='80' rx='28' ry='22' fill='%239ca3af'/%3E%3C/svg%3E" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #f97316;box-shadow:0 4px 12px rgba(0,0,0,0.2);">
-        <span style="position:absolute;bottom:0;right:0;background:#f97316;color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;border:2px solid #fff;">📷</span>
-      </div>
-      <div style="font-size:12px;color:#64748b;text-align:center;">اضغط على الصورة لرفع صورة جديدة من استوديو جهازك</div>
-      <input type="file" id="epFileInput" accept="image/*" style="display:none;">
+  <div class="mc">
+    <div class="ep-head">
+      <h3 class="ep-title"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>تعديل الملف الشخصي</span></h3>
+      <button type="button" class="ep-x" aria-label="إغلاق" onclick="$('editProfileModal').style.display='none'"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
     </div>
-    <div style="display:flex;gap:8px;">
-      <button class="btn-action btn-gold" id="epUploadBtn" style="flex:1;">📷 اختيار من الاستوديو</button>
-      <button class="btn-action btn-blue" id="epSaveBtn" style="flex:1;">حفظ الصورة الآن ✅</button>
-    </div>
-    <div style="border-top:1px dashed #cbd5e1;margin-top:16px;padding-top:14px;">
-      <div style="font-weight:700;color:#334155;margin-bottom:10px;font-size:14px;">📝 معلوماتك (كلها اختيارية)</div>
-      <div class="field">
-        <label>نبذة عنك <span id="epBioCount" style="font-weight:400;color:#94a3b8;">0/150</span></label>
-        <textarea id="epBio" maxlength="150" rows="3" placeholder="اكتب سطرين عن حالك..." style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:14px;background:#fff;color:#1e293b;resize:vertical;"></textarea>
+    <button type="button" id="epPreviewBox" aria-label="اختيار صورة من الاستوديو">
+      <img id="epAvatarImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 90'%3E%3Crect width='90' height='90' fill='%23e5e7eb'/%3E%3Ccircle cx='45' cy='35' r='15' fill='%239ca3af'/%3E%3Cellipse cx='45' cy='80' rx='28' ry='22' fill='%239ca3af'/%3E%3C/svg%3E" alt="">
+      <span class="ep-cam"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+    </button>
+    <div class="ep-hint">اضغط على الصورة لتغييرها</div>
+    <input type="file" id="epFileInput" accept="image/*" style="display:none;">
+    <div class="ep-body">
+      <div class="ep-f">
+        <label for="epBio"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>نبذة عنك</span><span id="epBioCount" class="ep-sub" style="margin-inline-start:auto">0/150</span></label>
+        <textarea id="epBio" maxlength="150" placeholder="اكتب سطرين عن حالك..."></textarea>
       </div>
-      <div class="field">
-        <label>البلد</label>
-        <input type="text" id="epCountry" maxlength="30" placeholder="مثلاً: فلسطين" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:14px;background:#fff;color:#1e293b;">
+      <div class="ep-f">
+        <label for="epCountry"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>البلد</span></label>
+        <input type="text" id="epCountry" maxlength="30" placeholder="مثلاً: فلسطين">
       </div>
-      <div class="field">
-        <label>عيد الميلاد <span style="font-weight:400;color:#94a3b8;">(يظهر اليوم والشهر فقط)</span></label>
-        <div style="display:flex;gap:8px;">
-          <select id="epBdDay" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:14px;background:#fff;color:#1e293b;flex:1;"></select>
-          <select id="epBdMonth" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:14px;background:#fff;color:#1e293b;flex:2;"></select>
+      <div class="ep-f">
+        <label for="epBdDay"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M5 21v-8h14v8M5 16c3 2 4-2 7 0s4 2 7 0M12 13V8M12 4v1"/></svg><span>عيد الميلاد</span><span class="ep-sub">(يظهر اليوم والشهر فقط)</span></label>
+        <div class="ep-row">
+          <select id="epBdDay" aria-label="اليوم" style="flex:1"></select>
+          <select id="epBdMonth" aria-label="الشهر" style="flex:2"></select>
         </div>
       </div>
-      <div class="field">
-        <label>اهتماماتك</label>
-        <input type="text" id="epInterests" maxlength="80" placeholder="مثلاً: قراءة، سفر، موسيقى" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:14px;background:#fff;color:#1e293b;">
+      <div class="ep-f">
+        <label for="epInterests"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20S3 14.5 3 8.8A4.8 4.8 0 0112 6a4.8 4.8 0 019 2.8C21 14.5 12 20 12 20z"/></svg><span>اهتماماتك</span></label>
+        <input type="text" id="epInterests" maxlength="80" placeholder="مثلاً: قراءة، سفر، موسيقى">
       </div>
-      <button class="btn-action btn-blue" id="epInfoSaveBtn" style="width:100%;margin-top:4px;">حفظ المعلومات ✅</button>
+      <div class="ep-sub" style="text-align:center">كل المعلومات اختيارية</div>
+      <button type="button" id="epInfoSaveBtn"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span id="epSaveTxt">حفظ التغييرات</span></button>
     </div>
   </div>
 </div>
@@ -5175,7 +5190,7 @@ function openEditProfileModal() {
   $("editProfileModal").style.display = "flex";
 }
 
-$("epPreviewBox").onclick = $("epUploadBtn").onclick = () => {
+$("epPreviewBox").onclick = () => {
   $("epFileInput").click();
 };
 
@@ -5210,21 +5225,15 @@ $("epFileInput").onchange = (e) => {
   reader.readAsDataURL(file);
 };
 
-$("epSaveBtn").onclick = () => {
-  if (!isRegistered && !isOwner && !isAdmin && !isSuper) {
-    alert("🔒 عذراً، ميزة تعيين وتغيير الصورة الشخصية مخصصة للأعضاء المسجلين فقط!\nيرجى تسجيل عضويتك وحجز اسمك أولاً للتمتع بهذه الميزة 💎");
-    return;
-  }
-  if (!epTempAvatarBase64) {
-    alert("يرجى اختيار صورة جديدة أولاً من الاستوديو");
-    return;
-  }
-  const _svBtn = $("epSaveBtn"), _svTxt = _svBtn.textContent;
-  _svBtn.disabled = true; _svBtn.textContent = "جاري المعالجة…";
+// رفع الصورة الجديدة (إذا اختار وحدة) وبعدها بيكمّل حفظ المعلومات
+function epUploadAvatar(done) {
+  if (!epTempAvatarBase64) return done(true);
   socket.emit("update_avatar", { avatarData: epTempAvatarBase64 }, (res) => {
-    _svBtn.disabled = false; _svBtn.textContent = _svTxt;
-    if (!res) return alert("ما إجا رد من السيرفر، جرب مرة ثانية");
-    if (res.error) return alert(res.error);
+    if (!res || res.error) {
+      alert((res && res.error) || "ما إجا رد من السيرفر، جرب مرة ثانية");
+      return done(false);
+    }
+    epTempAvatarBase64 = null;
     myCustomAvatar = res.avatar;
     if (res.pass) {
       try {
@@ -5234,10 +5243,9 @@ $("epSaveBtn").onclick = () => {
     }
     $("pav").replaceChildren(av(me, 48, gender, myRole, myCustomAvatar));
     $("myav").replaceChildren(av(me, 56, gender, myRole, myCustomAvatar));
-    $("editProfileModal").style.display = "none";
-    alert("تم حفظ صورتك الشخصية وتثبيتها بنجاح! ستظل محفوظة لحسابك دائماً 🎉");
+    done(true);
   });
-};
+}
 
 // ===== نبذة ومعلومات اختيارية =====
 (function(){
@@ -5269,22 +5277,29 @@ $("epInfoSaveBtn").onclick = () => {
     alert("اختر اليوم والشهر معاً، أو اتركهما فاضيين");
     return;
   }
-  socket.emit("update_profile_info", {
-    bio: $("epBio").value,
-    country: $("epCountry").value,
-    birthday: (dd && mm) ? (mm + "-" + dd) : "",
-    interests: $("epInterests").value
-  }, (res) => {
-    if (!res || res.error) return alert((res && res.error) || "صار خطأ، جرّب مرة ثانية");
-    myBio = res.bio; myCountry = res.country; myBirthday = res.birthday; myInterests = res.interests;
-    if (res.pass) {
-      try {
-        localStorage.setItem("dafawi_pass", res.pass);
-        localStorage.setItem("dafawi_nick", me);
-      } catch(e) {}
-    }
-    $("editProfileModal").style.display = "none";
-    alert("تم حفظ معلوماتك ✅");
+  const btn = $("epInfoSaveBtn");
+  const busy = (on) => { btn.disabled = on; $("epSaveTxt").textContent = on ? "جاري الحفظ…" : "حفظ التغييرات"; };
+  busy(true);
+  epUploadAvatar((ok) => {
+    if (!ok) return busy(false);
+      socket.emit("update_profile_info", {
+        bio: $("epBio").value,
+        country: $("epCountry").value,
+        birthday: (dd && mm) ? (mm + "-" + dd) : "",
+        interests: $("epInterests").value
+      }, (res) => {
+        busy(false);
+        if (!res || res.error) return alert((res && res.error) || "صار خطأ، جرّب مرة ثانية");
+        myBio = res.bio; myCountry = res.country; myBirthday = res.birthday; myInterests = res.interests;
+        if (res.pass) {
+          try {
+            localStorage.setItem("dafawi_pass", res.pass);
+            localStorage.setItem("dafawi_nick", me);
+          } catch(e) {}
+        }
+        $("editProfileModal").style.display = "none";
+        alert("تم حفظ التغييرات");
+      });
   });
 };
 
